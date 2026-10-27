@@ -1246,6 +1246,8 @@ function MaintenanceDetailsDialog({
   const [savingEquipmentStatus, setSavingEquipmentStatus] = useState(false);
   const [equipmentStatusDraft, setEquipmentStatusDraft] = useState<EquipmentStatus | "">("");
   const [savingObra, setSavingObra] = useState(false);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [savingComment, setSavingComment] = useState(false);
   const activeStepIndex = record ? getActiveStepIndex(record.steps) : -1;
 
   useEffect(() => {
@@ -1261,7 +1263,24 @@ function MaintenanceDetailsDialog({
     setCostDraft({ supplierName: "", partName: "", amount: 0 });
     setRemoveCostTarget(null);
     setCompletionNote("");
+    setCommentDraft("");
   }, [record?.id]);
+
+  const saveComment = async () => {
+    if (!record || !commentDraft.trim()) return;
+    setSavingComment(true);
+    try {
+      const updatedRecord = await actions.addComment(record.id, commentDraft.trim());
+      if (updatedRecord) setRecord(updatedRecord);
+      setCommentDraft("");
+      toast.success("Comentário de atualização salvo.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Não foi possível salvar o comentário.");
+    } finally {
+      setSavingComment(false);
+    }
+  };
 
   const registerSupplierCost = async () => {
     if (!record) return;
@@ -1577,6 +1596,63 @@ function MaintenanceDetailsDialog({
                 <p className="text-sm text-on-surface mt-1 whitespace-pre-wrap break-words">
                   {record.serviceDescription || "—"}
                 </p>
+              </div>
+              <div className="bg-surface-highest border border-border-low rounded-lg p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <label
+                    htmlFor="maintenance-update-comment"
+                    className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5"
+                  >
+                    <Icon name="comment" className="text-primary text-sm" />
+                    Comentários de atualização
+                  </label>
+                  {record.comments && record.comments.length > 0 && (
+                    <span className="text-[10px] font-bold text-on-surface-variant">
+                      {record.comments.length} {record.comments.length === 1 ? "registro" : "registros"}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <textarea
+                    id="maintenance-update-comment"
+                    value={commentDraft}
+                    onChange={(event) => setCommentDraft(event.target.value)}
+                    placeholder="Registrar comentário de atualização..."
+                    rows={2}
+                    className="flex-1 rounded border border-border-low bg-surface-container px-3 py-2 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary resize-y min-h-[42px]"
+                  />
+                  <Button
+                    type="button"
+                    onClick={saveComment}
+                    isLoading={savingComment}
+                    disabled={!commentDraft.trim() || savingComment}
+                    className="self-end sm:self-stretch gap-1.5 shrink-0"
+                  >
+                    <Icon name="send" />
+                    Salvar comentário
+                  </Button>
+                </div>
+
+                {record.comments && record.comments.length > 0 ? (
+                  <div className="mt-3 space-y-2 border-t border-border-low/60 pt-3 max-h-48 overflow-y-auto">
+                    {[...record.comments].reverse().map((comment) => (
+                      <div
+                        key={comment.id}
+                        className="rounded bg-surface-container p-2.5 text-xs border border-border-low/40"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] text-on-surface-variant mb-1">
+                          <span className="font-bold text-on-surface">{comment.createdBy}</span>
+                          <span>{formatBrDateTime(comment.createdAt)}</span>
+                        </div>
+                        <p className="text-on-surface whitespace-pre-wrap break-words">{comment.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-on-surface-variant">
+                    Nenhum comentário de atualização registrado ainda.
+                  </p>
+                )}
               </div>
               <div>
                 <p className="text-xs font-black uppercase tracking-widest text-on-surface-variant mb-3">

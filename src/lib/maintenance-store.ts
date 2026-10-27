@@ -75,6 +75,13 @@ export type MaintenanceCostDraft = Pick<
   "supplierName" | "partName" | "amount"
 >;
 
+export type MaintenanceComment = {
+  id: string;
+  createdAt: string;
+  createdBy: string;
+  text: string;
+};
+
 export type MaintenanceRecord = {
   id: string;
   equipment: string;
@@ -102,6 +109,7 @@ export type MaintenanceRecord = {
   steps: MaintenanceStep[];
   timeline: MaintenanceTimelineEvent[];
   waitingParts: string[];
+  comments: MaintenanceComment[];
 };
 
 export type MaintenanceDraft = Pick<
@@ -202,6 +210,64 @@ function makeCostEntry(
     createdAt,
     createdBy,
   };
+}
+
+function normalizeComment(comment: Partial<MaintenanceComment>): MaintenanceComment {
+  return {
+    id: comment.id || newId("CM"),
+    createdAt: comment.createdAt || nowIso(),
+    createdBy: comment.createdBy || currentUserName(),
+    text: (comment.text || "").trim(),
+  };
+}
+
+export function getLatestMaintenanceComment(record: MaintenanceRecord): string {
+  if (Array.isArray(record.comments) && record.comments.length > 0) {
+    const valid = record.comments.filter(
+      (c) => c && typeof c.text === "string" && c.text.trim().length > 0,
+    );
+    if (valid.length > 0) {
+      const sorted = [...valid].sort((a, b) => {
+        const timeA = new Date(a.createdAt).getTime();
+        const timeB = new Date(b.createdAt).getTime();
+        if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
+          return timeB - timeA;
+        }
+        return valid.indexOf(b) - valid.indexOf(a);
+      });
+      return sorted[0].text.trim();
+    }
+  }
+
+  if (Array.isArray(record.timeline)) {
+    const commentEvent = record.timeline.find(
+      (ev) =>
+        ev &&
+        typeof ev.note === "string" &&
+        ev.note.trim().length > 0 &&
+        (ev.action?.toLowerCase().includes("comentário") ||
+          ev.action?.toLowerCase().includes("comentario")),
+    );
+    if (commentEvent) {
+      return commentEvent.note.trim();
+    }
+  }
+
+  if (Array.isArray(record.steps)) {
+    const stepWithComment = [...record.steps]
+      .reverse()
+      .find(
+        (step) =>
+          step &&
+          typeof step.completionComment === "string" &&
+          step.completionComment.trim().length > 0,
+      );
+    if (stepWithComment) {
+      return stepWithComment.completionComment.trim();
+    }
+  }
+
+  return "";
 }
 
 function normalizeCostEntries(record: Partial<MaintenanceRecord>): MaintenanceCostEntry[] {
@@ -348,6 +414,7 @@ function normalizeRecord(record: Partial<MaintenanceRecord>): MaintenanceRecord 
     steps,
     timeline: Array.isArray(record.timeline) ? record.timeline : [],
     waitingParts: Array.isArray(record.waitingParts) ? record.waitingParts : [],
+    comments: Array.isArray(record.comments) ? record.comments.map(normalizeComment) : [],
   };
 }
 
@@ -656,6 +723,7 @@ export function useMaintenanceActions() {
           timeline("Manutenção criada", draft.serviceDescription),
         ],
         waitingParts: [],
+        comments: [],
       };
 
       await queryClient.cancelQueries({ queryKey: QK });
@@ -715,6 +783,33 @@ export function useMaintenanceActions() {
         obra: nextObra,
         timeline: [
           timeline("Obra atualizada", nextObra || "Obra não informada"),
+          ...record.timeline,
+        ],
+      });
+    },
+
+    async addComment(recordId: string, commentText: string) {
+      const text = commentText.trim();
+      if (!text) return null;
+
+      const current = getCachedState(queryClient);
+      const record = current.records.find((candidate) => candidate.id === recordId);
+      if (!record) return null;
+
+      const timestamp = nowIso();
+      const user = currentUserName();
+      const newComment: MaintenanceComment = {
+        id: newId("CM"),
+        createdAt: timestamp,
+        createdBy: user,
+        text,
+      };
+
+      return updateRecord({
+        ...record,
+        comments: [...(record.comments || []), newComment],
+        timeline: [
+          timeline("Comentário adicionado", text),
           ...record.timeline,
         ],
       });
@@ -956,6 +1051,11 @@ export const maintenanceActions = {
   completeRecord: (): never => {
     throw new Error(
       "maintenanceActions.completeRecord() foi removido. Use useMaintenanceActions().completeRecord().",
+    );
+  },
+  addComment: (): never => {
+    throw new Error(
+      "maintenanceActions.addComment() foi removido. Use useMaintenanceActions().addComment().",
     );
   },
 } as const;

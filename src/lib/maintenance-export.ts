@@ -1,4 +1,8 @@
-import { getMaintenanceExternalCost, type MaintenanceRecord } from "@/lib/maintenance-store";
+import {
+  getLatestMaintenanceComment,
+  getMaintenanceExternalCost,
+  type MaintenanceRecord,
+} from "@/lib/maintenance-store";
 import type { Equipment } from "@/lib/equipment-store";
 import type { StockMovement } from "@/lib/inventory-types";
 import {
@@ -45,7 +49,7 @@ type MaintenanceReportOptions = {
   equipments?: Equipment[];
 };
 
-type MaintenanceReportRow = {
+export type MaintenanceReportRow = {
   id: string;
   equipment: string;
   operationalStatus: string;
@@ -54,6 +58,7 @@ type MaintenanceReportRow = {
   submittedBy: string;
   status: string;
   obra: string;
+  comment: string;
   createdAt: string;
   daysStopped: number;
 };
@@ -87,27 +92,31 @@ function maintenanceDaysStopped(createdAt: string) {
   return Math.max(0, Math.floor((end - start) / 86_400_000));
 }
 
-function prepareOpenMaintenanceRows(
+export function prepareOpenMaintenanceRows(
   records: MaintenanceRecord[],
   options: MaintenanceReportOptions = {},
 ): MaintenanceReportRow[] {
   return records
     .filter((record) => record.status !== "Concluída")
-    .map((record) => ({
-      id: record.id,
-      equipment: options.formatEquipment?.(record.equipment) || record.equipment || "—",
-      operationalStatus:
-        (options.equipments
-          ? findEquipmentForMaintenanceRecord(record, options.equipments)?.status
-          : null) || "—",
-      item: record.item || "—",
-      serviceDescription: record.serviceDescription || "—",
-      submittedBy: record.submittedBy || "—",
-      status: record.status,
-      obra: record.obra || "—",
-      createdAt: record.createdAt || "—",
-      daysStopped: maintenanceDaysStopped(record.createdAt),
-    }))
+    .map((record) => {
+      const latestComment = getLatestMaintenanceComment(record);
+      return {
+        id: record.id,
+        equipment: options.formatEquipment?.(record.equipment) || record.equipment || "—",
+        operationalStatus:
+          (options.equipments
+            ? findEquipmentForMaintenanceRecord(record, options.equipments)?.status
+            : null) || "—",
+        item: record.item || "—",
+        serviceDescription: record.serviceDescription || "—",
+        submittedBy: record.submittedBy || "—",
+        status: record.status,
+        obra: record.obra || "—",
+        comment: latestComment ? latestComment : "—",
+        createdAt: record.createdAt || "—",
+        daysStopped: maintenanceDaysStopped(record.createdAt),
+      };
+    })
     .sort((a, b) => b.daysStopped - a.daysStopped || a.equipment.localeCompare(b.equipment));
 }
 
@@ -256,12 +265,10 @@ function buildXlsxWorksheet(rows: XlsxCellValue[][]) {
 </worksheet>`;
 }
 
-export function exportOpenMaintenanceAsPdf(
+export function buildOpenMaintenancePdfHtml(
   records: MaintenanceRecord[],
   options: MaintenanceReportOptions = {},
-) {
-  if (typeof window === "undefined") return;
-
+): string {
   const rows = prepareOpenMaintenanceRows(records, options);
   const stoppedRows = prepareStoppedMaintenanceRows(records, rows, options);
   const summary = summarizeOpenMaintenance(rows, stoppedRows);
@@ -284,21 +291,27 @@ export function exportOpenMaintenanceAsPdf(
   const maintenanceRows = rows
     .map(
       (row) => `<tr>
-        <td><strong>${escapeHtml(row.equipment)}</strong></td>
-        <td>${escapeHtml(row.operationalStatus)}</td>
-        <td>${escapeHtml(row.item)}</td>
+        <td class="equipment-cell"><strong>${escapeHtml(row.equipment)}</strong></td>
+        <td class="status-col">${escapeHtml(row.operationalStatus)}</td>
+        <td class="item-cell">${escapeHtml(row.item)}</td>
         <td class="description-cell">${escapeHtml(row.serviceDescription)}</td>
-        <td>${escapeHtml(row.submittedBy)}</td>
-        <td><span class="status-pill">${escapeHtml(row.obra)}</span></td>
-        <td>${escapeHtml(row.createdAt)}</td>
-        <td class="numeric"><strong>${row.daysStopped}</strong></td>
+        <td class="user-cell">${escapeHtml(row.submittedBy)}</td>
+        <td class="obra-cell"><span class="status-pill">${escapeHtml(row.obra)}</span></td>
+        <td class="comment-cell">${escapeHtml(row.comment)}</td>
+        <td class="date-cell">${escapeHtml(row.createdAt)}</td>
+        <td class="numeric days-cell"><strong>${row.daysStopped}</strong></td>
       </tr>`,
     )
     .join("");
 
   const bodyHtml = `
     <style>
-      @media print { @page { size: A4 landscape; } }
+      @media print {
+        @page { size: A4 landscape; margin: 8mm; }
+        body { max-width: 100% !important; padding: 0 !important; }
+        .pdf-actions { display: none !important; }
+      }
+      body { max-width: 1200px; }
       .report-intro { margin-bottom: 16px; color: #555; }
       .report-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0 22px; }
       .report-kpi { border: 1px solid #dedede; border-top: 4px solid #ffd700; border-radius: 6px;
@@ -306,13 +319,21 @@ export function exportOpenMaintenanceAsPdf(
       .report-kpi span { display: block; color: #666; font-size: 9px; font-weight: 800;
         letter-spacing: .08em; text-transform: uppercase; }
       .report-kpi strong { display: block; margin-top: 5px; font-size: 21px; color: #171717; }
-      .maintenance-report { font-size: 9px; }
-      .maintenance-report th, .maintenance-report td { padding: 6px 7px; }
-      .maintenance-report .description-cell { min-width: 180px; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
-      .maintenance-report th { background: #202020; color: #ffd700; }
+      .maintenance-report { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+      .maintenance-report th, .maintenance-report td { padding: 5px 6px; vertical-align: top; }
+      .maintenance-report th { background: #202020; color: #ffd700; white-space: nowrap; }
       .maintenance-report tbody tr:nth-child(even) { background: #fafafa; }
+      .maintenance-report .equipment-cell,
+      .maintenance-report .status-col,
+      .maintenance-report .user-cell,
+      .maintenance-report .obra-cell,
+      .maintenance-report .date-cell,
+      .maintenance-report .days-cell { white-space: nowrap; }
+      .maintenance-report .item-cell { min-width: 75px; max-width: 120px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+      .maintenance-report .description-cell { min-width: 120px; max-width: 220px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
+      .maintenance-report .comment-cell { min-width: 130px; max-width: 240px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
       .status-pill { display: inline-block; border-radius: 999px; padding: 2px 7px;
-        background: #fff3b0; color: #4a3b00; font-weight: 700; white-space: nowrap; }
+        background: #fff3b0; color: #4a3b00; font-weight: 700; white-space: nowrap; font-size: 8px; }
       .numeric { text-align: right; font-variant-numeric: tabular-nums; }
       .report-summary { max-width: 520px; }
       .report-summary td:last-child { width: 90px; }
@@ -335,7 +356,7 @@ export function exportOpenMaintenanceAsPdf(
         ? `<table class="maintenance-report">
             <thead><tr>
               <th>Equipamento</th><th>Situação</th><th>Item</th><th>Descrição</th>
-              <th>Aberto por</th><th>Obra</th><th>Abertura</th><th>Dias do registro</th>
+              <th>Aberto por</th><th>Obra</th><th>Comentário</th><th>Abertura</th><th>Dias do registro</th>
             </tr></thead>
             <tbody>${maintenanceRows}</tbody>
           </table>`
@@ -354,16 +375,23 @@ export function exportOpenMaintenanceAsPdf(
     </table>
   `;
 
-  openPdfWindow(
-    buildPdfDocument({
-      title: "Manutenções abertas - Transjap",
-      docType: "Relatório de Manutenção",
-      headline: "Manutenções Abertas",
-      recordId: maintenanceReportFilename("pdf").replace(".pdf", ""),
-      createdAt: generatedAt,
-      bodyHtml,
-    }),
-  );
+  return buildPdfDocument({
+    title: "Manutenções abertas - Transjap",
+    docType: "Relatório de Manutenção",
+    headline: "Manutenções Abertas",
+    recordId: maintenanceReportFilename("pdf").replace(".pdf", ""),
+    createdAt: generatedAt,
+    bodyHtml,
+  });
+}
+
+export function exportOpenMaintenanceAsPdf(
+  records: MaintenanceRecord[],
+  options: MaintenanceReportOptions = {},
+) {
+  if (typeof window === "undefined") return;
+
+  openPdfWindow(buildOpenMaintenancePdfHtml(records, options));
 }
 
 export async function exportOpenMaintenanceAsExcel(
@@ -385,7 +413,8 @@ export async function exportOpenMaintenanceAsExcel(
       "Item / Componente",
       "Descrição",
       "Aberto por",
-      "Status",
+      "Obra",
+      "Comentário",
       "Data de abertura",
       "Dias do registro",
     ],
@@ -395,7 +424,8 @@ export async function exportOpenMaintenanceAsExcel(
       row.item,
       row.serviceDescription,
       row.submittedBy,
-      row.status,
+      row.obra,
+      row.comment,
       row.createdAt,
       row.daysStopped,
     ]),
@@ -572,6 +602,23 @@ export function exportMaintenanceAsPdf(record: MaintenanceRecord, movements: Sto
         .join("")
     : `<tr><td colspan="4"><em>Sem eventos registrados.</em></td></tr>`;
 
+  const commentsSection =
+    Array.isArray(record.comments) && record.comments.length > 0
+      ? `<h2>Comentários de atualização</h2>
+        <table>
+          <thead><tr><th>Quando</th><th>Autor</th><th>Comentário</th></tr></thead>
+          <tbody>${record.comments
+            .map(
+              (comment) => `<tr>
+                <td style="white-space: nowrap;">${escapeHtml(formatTimestamp(comment.createdAt))}</td>
+                <td style="white-space: nowrap;">${escapeHtml(comment.createdBy || "—")}</td>
+                <td style="white-space: normal; line-height: 1.35;">${escapeHtml(comment.text)}</td>
+              </tr>`,
+            )
+            .join("")}</tbody>
+        </table>`
+      : "";
+
   const notesSection = record.notes.trim()
     ? `<h2>Observações</h2><p>${escapeHtml(record.notes)}</p>`
     : "";
@@ -607,6 +654,7 @@ export function exportMaintenanceAsPdf(record: MaintenanceRecord, movements: Sto
       <tbody>${timelineRows}</tbody>
     </table>
 
+    ${commentsSection}
     ${notesSection}
   `;
 
