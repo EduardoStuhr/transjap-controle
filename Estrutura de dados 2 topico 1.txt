@@ -1,0 +1,29 @@
+
+Conteúdo da disciplina
+Livro
+Mais
+Condições de conclusão
+1. UNIDADE I: Introdução a Análise de Algoritmos
+
+
+Neste capítulo, você será apresentado aos conceitos fundamentais da análise de algoritmos e à notação assintótica, utilizada para descrever o comportamento de um algoritmo conforme aumenta o volume de dados processados. Esse estudo é importante para compreender e comparar a eficiência de diferentes soluções computacionais, considerando aspectos como tempo de execução e uso de recursos. Ao longo do conteúdo, procure relacionar esses conceitos aos algoritmos que você já conhece, observando como o desempenho pode variar. Leia o capítulo com atenção, analise os exemplos apresentados e explore como a notação assintótica auxilia na escolha de algoritmos mais adequados para cada problema.
+
+SZWARCFITER, Jayme L.; MARKENZON, Lilian. Estruturas de Dados e Seus Algoritmos. 3. ed. Rio de Janeiro: LTC, 2010. E-book. p.5. ISBN 978-85-216-2995-5.
+
+Disponível em: https://integrada.minhabiblioteca.com.br/reader/books/978-85-216-2995-5/. Acesso em: 16 set. 2026.
+
+Complexidade de Algoritmos
+
+Disponível em: https://integrada.minhabiblioteca.com.br/reader/books/978-85-216-2995-5/epubcfi/6/22%5B%3Bvnd.vst.idref%3Dchapter01%5D!/4/72/4
+
+A Notação O
+
+Disponível em: https://integrada.minhabiblioteca.com.br/reader/books/978-85-216-2995-5/epubcfi/6/22%5B%3Bvnd.vst.idref%3Dchapter01%5D!/4/96/24/6
+
+CORMEN, Thomas H.; LEISERSON, Charles E.; Ronald L. Rivest; et al. Algoritmos. 4. ed. Rio de Janeiro: GEN LTC, 2024. E-book. p.34. ISBN 9788595159914.
+
+Disponível em: https://integrada.minhabiblioteca.com.br/reader/books/9788595159914/. Acesso em: 16 set. 2026.
+
+Caracterização dos Tempos de Execução
+
+Disponível em: https://integrada.minhabiblioteca.com.br/reader/books/9788595159914/epubcfi/6/22%5B%3Bvnd.vst.idref%3Dchapter03%5D!/4

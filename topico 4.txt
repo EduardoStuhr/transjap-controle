@@ -1,0 +1,397 @@
+
+Roteiro 04
+Condições de conclusão
+ Feito: Ver
+
+
+Prezado aluno,
+
+Neste Tópico, você irá compreender os princípios norteadores do processo de criação dos modelos de classes e analisar a eficácia de diferentes modelagens.
+
+O Desafio proposto fará provocações para que você utilize seus conhecimentos prévios e estabeleça as primeiras noções sobre o processo de criação dos modelos de classes. Após o estudo da lição, propomos que assista ao vídeo que preparamos sobre o tema e que faça os exercícios de fixação, para consolidar a compreensão do que estudou sobre as principais características dos modelos de classes. Para encerrarmos o ciclo de ensino deste tópico, você encontrará no Na Prática uma indicação de como esse conhecimento poderá ser aplicado no cotidiano da sua futura profissão.
+
+Aproveite todo o conteúdo disponível para estudar. Aprofunde sobre o assunto, pesquisando as indicações da referência de bibliografia extra, além de assistir ao vídeo complementar indicado na lição!
+
+Ótimos estudos!
+
+Palavras-Chave:  Classe, objetos, Diagrama de objetos e ferramenta UML.
+
+
+Desafio 04
+Condições de conclusão
+ Feito: Ver
+
+
+
+A Modelagem de Classes é uma abordagem fundamental na programação orientada a objetos, permitindo a criação de sistemas estruturados e bem organizados. Neste estudo de caso, vamos explorar como a aplicação desses princípios pode transformar uma Biblioteca Virtual, melhorando sua eficiência e funcionalidade.
+A Modelagem de Classes envolve a criação de modelos que descrevem a estrutura e o comportamento de um sistema através de classes, objetos, atributos, métodos e relacionamentos. Ela é crucial para entender, planejar e construir sistemas orientados a objetos de maneira coerente e eficaz (PRESSMAN, 2011).
+
+ 
+
+
+Técnicas de Inspeção para Diagramas de Classes UML: Uma Revisão Sistemática
+Clique aqui para acessar o conteúdo
+ 
+Assim como no estudo de caso, o artigo científico tem como objetivo analisar e investigar o uso de técnicas específicas, no caso, técnicas de inspeção, para verificar a qualidade dos diagramas de classes UML.
+
+
+Enquanto o estudo de caso se concentra em aplicar os princípios de modelagem de classes para criar uma Biblioteca Virtual otimizada, o artigo científico aborda a análise de como diagramas de classes são inspecionados, que tipos de erros são procurados e qual é o custo-benefício dessa abordagem.
+ 
+A relação entre os dois trabalhos reside na aplicação prática e na busca pela melhoria dos sistemas de software. O artigo científico explora como as técnicas de inspeção podem ser usadas para garantir a qualidade dos diagramas de classes, apontando tanto os pontos fortes quanto as possíveis lacunas dessas técnicas.
+
+ 
+Esse trabalho irá auxiliar no processo de compreensão da importância da modelagem de classes e fornecer insights adicionais sobre como as técnicas de inspeção podem ser aplicadas no contexto da otimização de sistemas de software, alinhando-se ao objetivo do estudo de caso de promover a aplicação prática dos princípios de modelagem de classes.
+
+
+Imagine uma universidade que deseja modernizar sua biblioteca, transformando-a em uma Biblioteca Virtual acessível a alunos e professores. A modelagem de classes pode ser a chave para atingir esse objetivo de maneira eficaz. A equipe começa identificando as principais classes e objetos envolvidos, como "Livro", "Usuário", "Emprestimo" e "Autor". Cada classe representa um elemento do sistema e seus atributos e métodos.
+
+
+O processo é iterativo, permitindo que a equipe refine continuamente o modelo à medida que avança. Eles passam por estágios como a definição de atributos e métodos para cada classe e a identificação de relacionamentos entre elas.
+ 
+A equipe utiliza técnicas para identificar corretamente as classes necessárias. Eles analisam os requisitos da biblioteca virtual e consideram quais entidades são essenciais para o sistema, como "Usuário", "Livro" e "Emprestimo".
+ 
+A equipe não apenas define as classes, mas também estabelece relacionamentos precisos entre elas. Isso inclui associações entre "Usuário" e "Emprestimo", e generalizações, como a que diferencia "Estudante" de "Professor".
+ 
+Eles utilizam a Ferramenta UML para criar diagramas de classes e objetos, permitindo visualizar as interações e instâncias específicas. Isso ajuda a entender como os usuários interagem com os recursos digitais da biblioteca.
+ 
+
+
+
+Como a aplicação dos princípios de modelagem de classes nesse estudo de caso pode impactar positivamente o desenvolvimento de um sistema eficiente e funcional para a Biblioteca Virtual da universidade?
+ 
+A aplicação dos princípios de modelagem de classes nesse estudo de caso pode resultar em uma série de benefícios tangíveis para o desenvolvimento da Biblioteca Virtual. Ao identificar as classes relevantes, definir atributos e métodos apropriados e estabelecer relacionamentos sólidos, a equipe cria uma base sólida para um sistema bem organizado e eficiente. Além disso, a utilização de diagramas de classes e objetos permite uma visualização clara e abrangente do sistema, facilitando a compreensão e a comunicação entre a equipe de desenvolvimento. Em última análise, a aplicação desses princípios contribui para um sistema mais funcional, fácil de usar e adaptável, atendendo às necessidades da Biblioteca Virtual e dos seus usuários de forma eficaz.
+
+ 
+ 
+PRESSMAN, Roger S. Engenharia de software. São Paulo: Pearson Makron Books, 2011 e edições anteriores.
+
+SIQUEIRA, Déborados Santos; PAULON, Matheus Montanha; GUEDES, Gilleanes Thorwald Araujo. Técnicas de Inspeção para Diagramas de Classes UML: Uma Revisão Sistemática. 2019.
+
+Disponível em: https://sol.sbc.org.br/index.php/eres/article/view/8494. Acesso em: 30 Ago. 2023.
+
+Introdução
+Neste capítulo, vamos explorar sobre o processo de modelagem de classes na fase de análise. Imagine isso como a criação dos blocos fundamentais de um sistema – como montar um quebra-cabeça para que todas as peças se encaixem perfeitamente. Pense em classes como categorias e objetos como coisas reais que se encaixam nessas categorias. Uma classe é como um modelo que define as características e ações que seus objetos terão. Os objetos são instâncias dessas classes, como peças únicas feitas a partir do mesmo molde. 
+
+Na fase de análise, começamos encontrando quais classes são necessárias para o sistema. Olhamos para os requisitos e identificamos os elementos-chave que precisam ser representados, como “Clientes” ou “Pedidos”. É como descobrir quais peças estão faltando no quebra-cabeça. Cada classe é como um pacote com informações e habilidades. As informações são os atributos – coisas como nomes, quantidades, datas. As habilidades são os métodos, as ações que as classes podem executar. Juntos, esses elementos formam as classes que moldam o sistema. 
+
+Mas isso não para por aí. As classes também interagem umas com as outras, como peças que se encaixam de maneiras específicas. Pode ser uma relação simples, como um “Cliente” fazendo um “Pedido”, ou algo mais complexo. Essas conexões são como as linhas que ligam diferentes partes do quebra-cabeça. 
+
+Para tornar tudo mais claro, usamos diagramas de objetos, que mostram como os objetos das classes interagem. E para falar uma linguagem universal, recorremos à UML. É como um idioma comum que todos entendem, permitindo que descrevamos nossas ideias usando símbolos conhecidos. 
+
+Este capítulo é apenas o começo da jornada pela modelagem de classes. À medida que avançamos, mergulharemos em cada detalhe. Aprenderemos a identificar as classes certas, a criar conexões sólidas entre elas e a usar ferramentas como a UML para mostrar nossas ideias de maneira clara.
+
+Conceito de classe e objetos
+Uma classe é um conceito fundamental na programação orientada a objetos (POO), que é um paradigma de programação amplamente utilizado para estruturar e organizar o código de software. Uma classe é uma espécie de “molde” ou “modelo” que define a estrutura, os atributos (propriedades) e os comportamentos (métodos) que os objetos de um tipo específico terão quando forem criados a partir dessa classe (BEZERRA, 2007). 
+
+Para entender melhor o que é uma classe, podemos recorrer a uma analogia com o mundo real. Imagine que você queira criar um objeto chamado “Carro”. Uma classe “Carro” definiria as características comuns a todos os carros, como “marca”, “modelo”, “cor” e “ano”. Além disso, ela também poderia definir métodos, como “ligarMotor()” e “acelerar()”, que são ações que todos os carros podem executar. 
+
+A classe em si não é um objeto real, mas sim uma descrição abstrata de como os objetos desse tipo devem ser. É como um plano ou projeto que fornece uma estrutura clara para a criação de objetos. Quando você categoriza um objeto a partir de uma classe, você está criando uma instância específica desse tipo, que herda as características e os comportamentos definidos pela classe. 
+
+As classes têm um papel fundamental na POO, uma vez que permitem a criação de sistemas complexos e organizados. Elas encapsulam a lógica relacionada a um tipo específico de objeto, facilitando a manutenção e o desenvolvimento. Além disso, as classes promovem a reutilização de código, já que você pode criar diversos objetos do mesmo tipo a partir da mesma classe. 
+
+De acordo com WAZLAWICK (2004), uma classe é um bloco de construção essencial da programação orientada a objetos, fornecendo um modelo que define como os objetos de um determinado tipo serão estruturados e como interagirão com o mundo ao seu redor. Ela é a base para criar objetos consistentes, coesos e facilmente gerenciáveis em sistemas de software. 
+
+Diagrama de classes
+
+No vídeo, é apresentada uma visão abrangente sobre o Diagrama de Classes UML, uma ferramenta fundamental na modelagem de sistemas orientados a objetos. O diagrama de classes é utilizado para representar a estrutura estática do sistema, exibindo as classes do sistema, seus atributos, métodos e os relacionamentos entre elas. Através de uma abordagem visual, o vídeo explora os elementos essenciais do diagrama de classes, que incluem classes, atributos, métodos e relacionamentos. 
+ 
+O vídeo também enfatiza como o diagrama de classes UML é uma ferramenta poderosa para facilitar a comunicação entre a equipe de desenvolvimento, promovendo uma compreensão unificada do sistema. 
+
+
+Imagine uma classe como a planta arquitetônica de um edifício. É um modelo ou plano que define a estrutura, as características e as funcionalidades dos objetos que serão criados a partir dela. As classes encapsulam a lógica subjacente e fornecem um esqueleto organizado para os objetos que serão instanciados. 
+
+Dentro de uma classe, residem os atributos, que são as propriedades que descrevem as características dos objetos. Por exemplo, em uma classe “Carro”, os atributos podem ser “modelo”, “cor” e “ano”. Além disso, temos os métodos, que são as ações que os objetos dessa classe podem executar. No exemplo do “Carro”, os métodos podem ser “ligarMotor()” e “acelerar()”. 
+
+
+Legenda: mostrando responsabilidades em um diagrama de classes.
+Fonte: Criação nossa com base em (FOWLER 2011, p. 78).
+Um objeto é uma instância concreta de uma classe na programação orientada a objetos (POO). Em outras palavras, é uma representação real e individual de um tipo de entidade definido pela classe. Enquanto a classe descreve o “molde” ou o modelo que define as características e comportamentos de um tipo de objeto, um objeto é uma criação específica desse molde, com valores únicos para seus atributos (BEZERRA, 2007). 
+
+Pense em uma classe como um projeto para construir um carro. Ela define os atributos como “marca”, “modelo”, “cor” e métodos como “ligarMotor()” e “acelerar()”. Agora, um objeto “Carro” é como um carro real que foi construído de acordo com essas especificações. Ele possui valores específicos para os atributos, como “Toyota”, “Corolla” e “vermelho”, e pode realizar as ações definidas pelos métodos. 
+
+A criação de objetos a partir de classes é fundamental para a POO, pois permite a modelagem de entidades do mundo real de forma mais eficiente e organizada. Cada objeto representa uma ocorrência singular e tangível da entidade descrita pela classe. Isso é especialmente útil para sistemas complexos, em que diferentes objetos interagem e colaboram para cumprir tarefas e simular processos da vida real. 
+
+A partir desse contexto, de acordo com WAZLAWICK (2004), um objeto é uma entidade real que se origina de uma classe. Ele combina os atributos e métodos definidos pela classe com valores específicos, tornando-o uma instância única e funcional do tipo de entidade representado. A criação e manipulação de objetos são fundamentais para a programação orientada a objetos, tornando-a uma abordagem poderosa para a criação de software estruturado e reutilizável. 
+
+As classes e os objetos estão intrinsecamente interligados. As classes atuam como moldes a partir dos quais os objetos são criados. Cada vez que um objeto é instanciado a partir de uma classe, ele herda as características e comportamentos definidos pela classe. Por exemplo, a classe “Gato” define os atributos “cor” e “idade”, e todos os objetos criados a partir dessa classe compartilham esses atributos, embora com valores específicos.
+
+Enquanto os objetos compartilham a estrutura e os comportamentos definidos pela classe, eles também têm a flexibilidade de ter valores únicos para seus atributos. Por exemplo, vários objetos da classe “Aluno” podem ter diferentes nomes, idades e notas, enquanto todos eles compartilham os mesmos métodos definidos pela classe. 
+
+A Programação Orientada a Objetos oferece uma abordagem poderosa para o desenvolvimento de software. Através da criação de classes e objetos, os desenvolvedores podem organizar o código em unidades lógicas e reutilizáveis. Isso promove a modularidade, facilitando a manutenção e a expansão do sistema ao longo do tempo. 
+
+As classes e os objetos constituem os blocos de construção da POO, permitindo-nos traduzir conceitos abstratos em estruturas concretas e funcionais. Através da definição de classes, atributos e métodos, podemos criar modelos que refletem a lógica subjacente de um sistema. E ao criar objetos a partir dessas classes, trazemos esses modelos à vida, permitindo que o mundo digital imite o mundo real de maneira poderosa e eficaz (SOMMERVILLE, 2010). 
+
+Uma abordagem para a construção de diagramas da UML concomitante à prototipação de interface
+
+O trabalho acadêmico aborda o uso predominante da Programação Orientada a Objetos (POO) como paradigma de desenvolvimento de software. Ele reconhece que as ferramentas da POO, como a UML (Linguagem de Modelagem Unificada), em conjunto com os processos de desenvolvimento, oferecem uma maneira eficiente e qualitativa de modelar e criar software.  
+Ao longo do artigo será apresentada uma proposta para orientar o desenvolvimento dos diagramas de caso de uso, de classe e de sequência para um projeto de sistema de informação em apoiado pelos protótipos de interface.  
+
+Clique aqui para ter acesso ao conteúdo.
+
+Estágios do modelo de classes
+Os estágios do modelo de classes são fases distintas que compõem o processo de desenvolvimento de software orientado a objetos, envolvendo a análise e a criação das classes que serão utilizadas para estruturar o sistema.  
+
+Esses estágios, também conhecidos como etapas ou fases da modelagem de classes, permitem que os desenvolvedores projetem sistemas coesos, reutilizáveis e bem organizados. Vamos explorar cada um desses estágios em detalhes: 
+
+
+Legenda: representação das etapas ou fases da modelagem de classes.
+Fonte: Criação nossa.
+Identificação de Classes
+O estágio inicial de identificação de classes é o ponto de partida essencial na construção de um sistema orientado a objetos. Nesse estágio, os desenvolvedores mergulham nos requisitos do sistema para identificar os elementos-chave que darão forma ao design do software.  
+
+Antes de qualquer codificação ou implementação, é fundamental compreender as necessidades do sistema. Os desenvolvedores estudam os requisitos funcionais e não funcionais para entender o que o software precisa realizar e quais são suas restrições. Com base nos requisitos, os desenvolvedores identificam as principais entidades e objetos que compõem o sistema. Essas entidades podem ser objetos tangíveis do mundo real, como “Livro” e “Cliente”, ou mesmo conceitos abstratos e processos, como “Empréstimo” em um sistema de biblioteca. 
+
+Uma vez que os objetos e entidades foram identificados, os desenvolvedores se aprofundam em suas características e comportamentos. Eles determinam quais atributos (propriedades) esses objetos possuem, como “título” e “autor” para um “Livro”, e quais ações (métodos) eles podem executar, como “realizarEmpréstimo()” para um “Cliente”. 
+
+Entender o contexto do sistema é crucial na identificação de classes. Os desenvolvedores consideram como os objetos se relacionam entre si e como interagem com o ambiente circundante (BOOCH, RUMBAUGH e JACOBSON, 2006). Por exemplo, em um sistema de biblioteca, entender como um “Cliente” interage com um “Livro” e como o “Empréstimo” é gerenciado é fundamental para modelar as classes de forma precisa. 
+
+Uma identificação cuidadosa de classes estabelece as bases para um sistema bem estruturado. Isso permite que o desenvolvedor projete uma arquitetura sólida desde o início, evitando retrabalho futuro. Além disso, uma identificação precisa ajuda a criar objetos que se alinham com as necessidades do negócio e a lógica do sistema.
+
+
+Legenda: Um exemplo de interfaces e de uma classe abstrata na linguagem Java. 
+Fonte: Criação nossa com base em FOWLER (2011, p. 82).
+Análise de Relacionamentos
+Uma vez que as classes foram identificadas, surge a necessidade de entender como essas classes se relacionam entre si. Isso é crucial para definir a dinâmica do sistema e para garantir que as classes trabalhem harmoniosamente para atingir os objetivos do software. 
+
+De acordo com SOMMERVILLE (2010), existem vários tipos de relacionamentos possíveis entre classes, cada um com seu propósito e semântica específicos. Esses relacionamentos incluem: 
+
+
+Legenda: Representação dos tipos de relacionamentos entre classes.
+Fonte: Criação nossa.
+Os relacionamentos entre classes moldam a funcionalidade do sistema. Eles definem como os objetos colaboram, trocam informações e desempenham suas respectivas funções. Entender e modelar esses relacionamentos é essencial para criar um sistema coerente e eficaz.  
+
+Um exemplo concreto ilustra a importância da análise de relacionamentos. Considere um “Livro” e um “Empréstimo” em um sistema de biblioteca. O “Livro” está associado ao “Empréstimo” através de uma relação de associação. Isso significa que um livro específico pode estar envolvido em múltiplos empréstimos ao longo do tempo, e um empréstimo envolve um livro específico. 
+
+Por fim, podemos apontar que a análise de relacionamentos contribui para um design mais coeso e compreensível. Ao compreender como as classes interagem, os desenvolvedores podem evitar redundâncias, otimizar a comunicação entre objetos e garantir que o sistema cumpra os requisitos estabelecidos. 
+
+Definição de Atributos e Métodos
+Atributos são propriedades que caracterizam os objetos de uma classe. Eles representam informações relevantes que um objeto do mundo real deve possuir. Para uma classe “Livro”, por exemplo, os atributos podem incluir “título”, “autor”, “ano de publicação” e “editora”. Esses atributos capturam a essência das informações que um livro contém. Já os métodos são as ações que uma classe pode executar. Eles representam os comportamentos associados aos objetos da classe. Continuando com o exemplo do “Livro”, métodos podem incluir “obterDetalhes()”, que fornece informações sobre o livro, e “verificarDisponibilidade()”, que verifica se o livro está disponível na biblioteca. 
+
+A definição de métodos está intrinsecamente ligada às responsabilidades da classe. Cada método representa uma ação que a classe pode realizar. Ao projetar métodos, os desenvolvedores consideram quais ações fazem sentido para a classe realizar e como elas se alinham com os objetivos do sistema (SILVA, 2007). 
+
+O conceito de encapsulamento se torna mais evidente na definição de atributos e métodos. A classe encapsula a lógica interna, permitindo que os usuários da classe interajam com os objetos através dos métodos públicos, sem precisar se preocupar com a implementação interna. Considere a classe “Cliente” em um sistema de gerenciamento de contas bancárias. Ela pode ter atributos como “nome”, “número de conta” e “saldo”. Além disso, métodos como “depositar()” e “sacar()” podem ser definidos para permitir que os clientes interajam com suas contas. 
+
+Definir atributos e métodos de forma cuidadosa é crucial para criar classes funcionais e coerentes. A escolha cuidadosa dos atributos garante que a classe represente adequadamente as informações necessárias. Enquanto isso, a definição de métodos pertinentes permite que os objetos da classe realizem ações coerentes com sua natureza. 
+
+De acordo com FOWLER (2011), a definição de atributos e métodos é um passo fundamental, mas está interligada com outros estágios, como a análise de relacionamentos e a criação de diagramas de classes. Cada etapa contribui para a construção de um modelo de classes coeso e funcional.
+
+Estabelecimento de Relações entre Classes
+Ao estabelecer relacionamentos entre classes, é importante definir a multiplicidade, ou seja, quantos objetos estão envolvidos em cada extremidade do relacionamento. Pode ser “um para um” (1:1), “um para muitos” (1:N), “muitos para um” (N:1) ou “muitos para muitos” (N:N) (LARMAN, 2008). Além disso, a direção do relacionamento também é estabelecida, indicando quem é o “dono” da relação. Quando se trata de associação, a multiplicidade define quantos objetos estão associados a outros objetos. Um exemplo é a associação entre “Cliente” e “Empréstimo” em um sistema de biblioteca. A multiplicidade pode ser “um para muitos”, indicando que um cliente pode ter vários empréstimos, mas um empréstimo pertence a um único cliente. 
+
+A dependência, por outro lado, reflete uma relação em que uma classe depende de outra para realizar suas ações. Por exemplo, a classe “Pedido” pode depender da classe “Produto” para criar um pedido. As relações de composição e agregação também são refinadas nesse estágio. A composição é uma relação mais forte, onde uma classe é composta por outras classes e a vida das partes está intimamente ligada à vida do todo. Por exemplo, um “Carro” é composto por “Rodas”, e se o carro for destruído, as rodas também serão. 
+
+A agregação é uma relação mais fraca, indicando que uma classe contém uma ou mais instâncias de outra classe, mas a vida das partes não depende da vida do todo. Um “Departamento” pode ter vários “Funcionários”, e se o departamento for dissolvido, os funcionários ainda existirão. O estágio de estabelecimento de relacionamentos é um exercício de refinamento e precisão. Os desenvolvedores ajustam os detalhes das conexões para capturar de maneira precisa as relações entre as classes. Isso garante que a modelagem seja uma representação fiel do mundo real ou das necessidades do sistema (LARMAN, 2008). 
+
+Definir relacionamentos de maneira precisa tem várias vantagens. Isso ajuda a evitar ambiguidades, torna a colaboração entre classes mais clara e direta, e facilita o desenvolvimento subsequente, pois os desenvolvedores têm uma visão clara das interações. 
+
+Por fim, segundo LARMAN (2011), o estabelecimento de relacionamentos entre classes é a tessitura das teias de interconexões que sustentam um sistema orientado a objetos. Cada relação é como um fio que conecta os objetos e permite que eles colaborem e realizem suas funções. Com cada relação cuidadosamente definida, o software adquire uma estrutura mais sólida e uma lógica mais coerente. 
+
+Refinamento e Revisão
+O refinamento começa com uma análise meticulosa do modelo de classes. Os desenvolvedores verificam se as classes, atributos, métodos e relacionamentos estão alinhados com os requisitos do sistema. Isso envolve garantir que não haja discrepâncias ou inconsistências na definição das classes e suas interações. 
+
+Durante a revisão, qualquer redundância desnecessária é identificada e eliminada. Se duas classes desempenham funções semelhantes, a revisão busca consolidá-las para simplificar o modelo. Além disso, quaisquer ambiguidades nos relacionamentos ou comportamentos são resolvidas para evitar confusão futura. 
+
+Segundo MATOS (2003), o refinamento também é uma oportunidade para verificar se o modelo está alinhado com os requisitos do sistema. Cada classe deve representar fielmente uma entidade do mundo real ou atender às especificações do sistema. Isso garante que o design esteja alinhado com as metas do projeto. 
+
+Além de garantir a precisão, a revisão também busca otimizar o modelo. Isso pode envolver a identificação de oportunidades para aumentar a eficiência, simplificar os relacionamentos e promover a reutilização de código. Um modelo bem otimizado facilita a manutenção futura e reduz a complexidade.
+
+A revisão é uma atividade colaborativa, muitas vezes envolvendo a contribuição de múltiplos membros da equipe. Ao compartilhar o modelo com outros desenvolvedores ou especialistas do domínio, é possível obter feedback valioso que pode revelar lacunas ou sugestões de melhoria. 
+
+Por fim, podemos observar que o refinamento e a revisão contribuem significativamente para a qualidade do design. Eles garantem que o modelo seja uma representação precisa e funcional do sistema, minimizando erros e evitando retrabalho no futuro. Um modelo bem refinado também facilita a comunicação entre a equipe e a compreensão das responsabilidades de cada classe. 
+
+Diagramas de Classes e Documentação
+Os diagramas de classes são representações visuais que encapsulam a estrutura do sistema, exibindo as classes, seus atributos e relacionamentos. Eles simplificam a compreensão complexa ao fornecer uma visão panorâmica e organizada do sistema. Cada classe é representada por um retângulo com três divisões: o nome da classe, os atributos e os métodos (MATOS, 2003). 
+
+Os atributos de uma classe são listados no retângulo da classe, enquanto os relacionamentos são indicados por linhas que conectam as classes. Multiplicidades, direções e tipos de relacionamento são exibidos no diagrama, oferecendo uma representação clara das interconexões. 
+
+Os diagramas de classes são ferramentas essenciais para a comunicação dentro da equipe de desenvolvimento e além dela. Eles permitem que os membros da equipe compartilhem uma compreensão comum do design do sistema, facilitando discussões, planejamento e colaboração. 
+
+Além dos diagramas de classes, a documentação detalhada é criada para registrar todas as nuances do sistema. Isso inclui descrições de classes, seus atributos e métodos, bem como especificações de relacionamentos e comportamentos. A documentação serve como um guia para desenvolvedores atuais e futuros, garantindo a continuidade do conhecimento (PRESSMAN, 2011). 
+
+Segundo PRESSMAN (2011), diagramas de classes e documentação são recursos essenciais para a manutenção contínua e a evolução do software. Quando a equipe precisa fazer alterações ou adições ao sistema, eles podem se referir aos diagramas e documentação para entender como as classes estão interconectadas e como suas funções estão distribuídas. 
+
+No mundo da programação, onde a evolução constante é uma constante, é fundamental contar com ferramentas que ofereçam uma visão clara e estruturada do software. Nesse contexto, os diagramas de classes e a documentação emergem como recursos indispensáveis. Eles não apenas revelam a arquitetura subjacente do sistema, mas também desempenham um papel crucial na manutenção contínua e na expansão do software.  
+
+À medida que as equipes se esforçam para implementar alterações e adições, esses elementos se tornam pontos de referência essenciais. Convidamos você a refletir sobre a maneira pela qual os diagramas de classes e a documentação são alicerce para um desenvolvimento dinâmico e eficaz. 
+
+Como você vê a importância dos diagramas de classes e documentação na garantia da manutenção eficiente e na evolução contínua do software? 
+
+A visualização clara do design e a documentação precisa são cruciais para a compreensão e a evolução do sistema. Eles garantem que a equipe possa colaborar efetivamente, entender as interações complexas e evitar mal-entendidos. 
+
+PRESSMAN (2011), afirma que os diagramas de classes e documentação estão interligados com todos os estágios anteriores. Eles capturam e representam a essência das classes, seus atributos e relacionamentos, encapsulando os resultados dos estágios de identificação, análise, definição de atributos e métodos, e estabelecimento de relacionamentos. 
+
+Técnicas de identificação de classes
+As técnicas de identificação de classes começam com uma investigação do domínio do problema. Os desenvolvedores exploram o mundo real ou o contexto do sistema para identificar as entidades significativas que desempenham um papel crucial no cenário. Cada classe identificada é como uma representação digital de um objeto, conceito ou processo do mundo real. 
+
+Uma técnica comum é observar os substantivos (nouns) e os verbos (verbs) presentes nos requisitos ou descrições do sistema. Substantivos frequentemente se traduzem em classes, enquanto verbos podem indicar possíveis métodos. Além disso, a capacidade de “navegação” entre as classes também pode indicar relacionamentos. 
+
+A análise dos requisitos do sistema e dos casos de uso é uma mina de ouro para identificar classes. Ao examinar o que o sistema deve fazer e como os usuários irão interagir com ele, é possível extrair entidades relevantes. Por exemplo, em um sistema de comércio eletrônico, as classes “Produto”, “Carrinho de Compras” e “Pedido” podem ser identificadas. 
+
+Ao agrupar atributos que estão intimamente relacionados, é possível identificar classes. Se houver um conjunto de atributos que sempre aparecem juntos e desempenham um papel semelhante, isso pode ser uma indicação de uma classe. Por exemplo, em um sistema de gerenciamento de contas bancárias, os atributos “número da conta”, “saldo” e “titular” podem ser agrupados na classe “Conta Bancária”. 
+
+A identificação de classes é um processo iterativo. Nem todas as entidades identificadas inicialmente podem ser relevantes ou essenciais para o sistema. À medida que a equipe avança, é importante refinar e selecionar as classes que melhor atendem aos objetivos do software. Isso envolve avaliar a importância de cada classe em relação ao sistema como um todo. 
+
+A escolha cuidadosa das classes é fundamental para um design de software bem-sucedido. As técnicas de identificação garantem que o sistema seja modelado com as entidades mais relevantes e que a estrutura resultante seja clara e coerente. Isso leva a um desenvolvimento mais eficiente, com classes que espelham com precisão o mundo que o software representa. 
+
+Por fim, segundo PRESSMAN (2011), as técnicas de identificação de classes são o ponto de partida para todo o processo de modelagem orientada a objetos. Elas estabelecem as bases para a construção das classes, seus atributos, métodos e relacionamentos. As técnicas de identificação de classes são como uma lanterna que ilumina o caminho inicial do desenvolvimento de software. Elas permitem que os desenvolvedores identifiquem as entidades essenciais que irão compor o sistema, criando um alicerce sólido para a criação de software funcional, adaptável e eficaz.
+
+Construção do modelo de classes 
+Na construção do modelo de classes, os relacionamentos entre as classes ganham destaque. Existem vários tipos de relacionamentos que podem ser estabelecidos, como associação, dependência, composição e agregação. Segundo PRESSMAN (2011), Cada um deles define como as classes interagem e se conectam, contribuindo para a dinâmica do sistema. 
+
+Associação: a associação é um relacionamento fundamental, em que  classes estão conectadas de alguma forma. Pode ser um relacionamento unidirecional ou bidirecional, representando como objetos de uma classe podem se relacionar com objetos de outra classe. A associação pode ter multiplicidades, indicando quantos objetos estão envolvidos em cada extremidade. 
+Dependência: a dependência ocorre quando uma classe usa a outra de alguma forma. Ela indica que uma mudança na classe dependente pode afetar a classe que está sendo utilizada. Por exemplo, uma classe “Cliente” pode depender de uma classe “Produto” para realizar uma compra. 
+Composição e Agregação: a composição é um relacionamento forte, em que uma classe é composta por outras classes. As partes são intrinsecamente ligadas ao todo, e se o todo for destruído, as partes também serão. Por exemplo, um “Carro” é composto por “Rodas”. Já a agregação é uma relação mais fraca, indicando que uma classe contém instâncias de outra classe, mas as partes não são dependentes do todo. 
+Os atributos e métodos das classes são a essência que dá forma e funcionalidade a cada objeto. A tipagem de atributos define o tipo de dado que um atributo pode armazenar, como números inteiros, strings ou objetos de outras classes. Os métodos, por sua vez, representam as ações que os objetos da classe podem realizar e podem ter parâmetros e valores de retorno. Ao definir atributos e métodos, os desenvolvedores estão construindo a lógica interna de cada classe. Os atributos representam os dados que a classe armazena e manipula, enquanto os métodos representam as operações que a classe pode realizar. Esses elementos trabalham juntos para dar vida às classes e permitir que elas interajam com outras classes. 
+
+A construção do modelo de classes é uma etapa fundamental, pois define o coração do sistema. Cada relacionamento, atributo e método são como peças de um quebra-cabeça que se encaixam para formar um todo funcional. Uma construção cuidadosa garante que o sistema tenha uma estrutura coesa, clara e eficaz. 
+
+Como criar um bom diagrama de classes
+
+No episódio desse Podcast, o foco recai sobre a criação eficaz de diagramas de classes, uma parte crucial da modelagem orientada a objetos.  
+
+O propósito fundamental da modelagem orientada a objetos é fornecer uma compreensão mais profunda do mundo real ao estruturar um sistema como uma coleção de objetos interligados. Nesse podcast, o objetivo é auxiliar os ouvintes a entenderem como identificar as classes necessárias para atender aos requisitos de um projeto e às operações do sistema, fazendo uso do Diagrama de Classes UML. 
+
+Clique aqui para escutar o podcast.
+
+Segundo PRESSMAN (2011), a construção do modelo de classes é interligada com os estágios anteriores de identificação, análise e definição. Ela serve como o alicerce sobre o qual o resto do sistema será construído. A construção do modelo de classes é como esculpir a essência funcional do software. Cada relacionamento desenhado, atributo definido e método criado é uma contribuição para a funcionalidade e a interação do sistema. Com essa estrutura sólida, o software está pronto para evoluir e atender às necessidades do mundo digital. 
+
+Diagrama de objetos
+Enquanto os diagramas de classes focam na estrutura estática do sistema, os diagramas de objetos vão além, retratando a dinâmica das interações entre os objetos durante a execução. Eles capturam momentos específicos e cenários em que objetos trabalham em conjunto para cumprir uma determinada tarefa. Isso oferece uma visão mais próxima da realidade, permitindo que os desenvolvedores observem como os objetos colaboram. 
+
+Os diagramas de objetos usam notações visuais para representar os objetos envolvidos em uma interação, seus atributos e os valores desses atributos em um determinado momento. Cada objeto é mostrado como um retângulo, indicando sua classe e nome, juntamente com seus atributos e valores atuais. As linhas conectam os objetos, mostrando como eles interagem. 
+
+Segundo PRESSMAN (2011), cada diagrama de objetos captura um instantâneo específico em um ponto no tempo. Isso pode ser usado para ilustrar como os objetos se comunicam e passam mensagens entre si. Por exemplo, em um sistema de processamento de pedidos, um diagrama de objetos pode mostrar como um “Pedido” interage com diferentes objetos, como “Produto” e “Cliente”. 
+
+Além de mostrar as interações entre objetos, os diagramas de objetos também podem indicar o fluxo de controle entre diferentes partes do sistema. Isso ajuda os desenvolvedores a entender como o controle é transferido de um objeto para outro, e como as ações são executadas em sequência. 
+
+Os diagramas de objetos facilitam a comunicação entre a equipe de desenvolvimento, permitindo que todos visualizem como os objetos estão interagindo e colaborando para atingir metas específicas. Eles também são uma ferramenta valiosa para explicar o funcionamento do sistema para partes interessadas não técnicas. 
+
+BEZERRA (2007), apresenta que os diagramas de objetos são mais do que apenas uma ferramenta de visualização; eles são uma ferramenta de resolução de problemas. Ao visualizar as interações dinâmicas, os desenvolvedores podem identificar gargalos, entender fluxos de dados complexos e otimizar o desempenho do sistema. Os diagramas de objetos se alinham com os estágios anteriores de identificação, análise, definição e construção de classes. Eles fornecem uma perspectiva dinâmica para complementar a visão estática fornecida pelos diagramas de classes. 
+
+Por fim, segundo BOOCH, RUMBAUGH e JACOBSON (2006), os diagramas de objetos são como janelas que nos permitem espiar as interações dinâmicas que impulsionam o sistema. Eles transformam as abstrações em cenas reais de colaboração entre objetos, oferecendo uma compreensão mais profunda de como o software funciona em tempo de execução. Com os diagramas de objetos, os desenvolvedores têm uma ferramenta poderosa para desvendar os segredos das interações que dão vida ao sistema. 
+
+No vídeo a seguir, vamos explorar a fundo sobre o uso das ferramentas UML para a criação de Diagramas de Classes e Objetos, destacando sua importância na fase de análise de projetos de software. Esses diagramas são cruciais para visualizar e comunicar a estrutura e as interações entre as classes que constituem um sistema.
+
+Será possível observar que as ferramentas UML oferecem uma representação gráfica clara e concisa das entidades do domínio, incluindo seus atributos, métodos e os relacionamentos entre elas. Ao empregar ferramentas UML, os desenvolvedores têm a capacidade de construir diagramas de classes e objetos que representam a espinha dorsal do sistema, definindo suas partes principais e como elas se conectam.
+
+Ferramentas UML na Criação de Diagramas de Classes e Objetos
+
+
+Ferramenta UML para criação dos diagramas de classes e objetos.
+A Ferramenta UML é um conjunto de convenções visuais e notações que simplificam a representação de sistemas orientados a objetos. Ela oferece um vocabulário gráfico padronizado para criar diagramas de classes e objetos. Essa padronização é vital para garantir que os diagramas sejam compreensíveis por toda a equipe de desenvolvimento, independentemente de sua experiência ou formação. 
+
+De acordo com SOMMERVILLE (2010), a Ferramenta UML permite criar diagramas de classes que retratam as classes do sistema, seus atributos, métodos e relacionamentos. Com caixas retangulares representando classes, linhas conectando classes e símbolos indicando tipos de relacionamentos, a ferramenta simplifica a visualização da estrutura do sistema. Isso ajuda os desenvolvedores a entender como as classes estão interconectadas e como colaboram para atingir os objetivos do software. 
+
+A Ferramenta UML também é fundamental na criação de diagramas de objetos. Esses diagramas, por sua vez, ilustram a interação dinâmica entre objetos durante a execução do sistema. A ferramenta permite representar objetos, seus atributos e valores em um momento específico, revelando como eles colaboram e trocam informações para realizar tarefas complexas. 
+
+De acordo com PRESSMAN (2011), a Ferramenta UML serve como uma linguagem comum para os desenvolvedores se comunicarem e colaborarem. Ela cria uma ponte entre os aspectos técnicos e conceituais do sistema, permitindo que a equipe compartilhe uma compreensão unificada das entidades, suas interações e seus comportamentos. Isso facilita discussões, planejamento e tomada de decisões informadas. 
+
+Uma das vantagens da Ferramenta UML é a rastreabilidade. Ela permite rastrear como as mudanças em uma parte do sistema afetam outras partes. Quando um atributo é modificado ou um método é adicionado, a ferramenta ajuda a entender quais classes e objetos são impactados, evitando efeitos colaterais indesejados. 
+
+Embora a Ferramenta UML tenha suas convenções, ela também é flexível o suficiente para acomodar diferentes cenários e abordagens de modelagem. Ela pode ser adaptada para atender às necessidades específicas do projeto, fornecendo uma plataforma versátil para expressar as complexidades do sistema. 
+
+A Ferramenta UML é como uma lente que permite aos desenvolvedores enxergar a estrutura e as interações de um sistema com clareza. Ela traduz conceitos abstratos em representações visuais tangíveis, facilitando a compreensão, a colaboração e a criação de software coeso e funcional. Com a Ferramenta UML, as ideias ganham vida nos diagramas de classes e objetos, moldando o caminho para a concretização de sistemas bem-sucedidos. 
+
+Ao explorarmos o universo da programação orientada a objetos, nos deparamos com uma ferramenta essencial que atua como uma lente capaz de iluminar os conceitos abstratos que permeiam um sistema. A Ferramenta UML (Linguagem de Modelagem Unificada) desempenha um papel crucial ao traduzir a complexidade dos sistemas em representações visuais tangíveis. Ela não apenas oferece clareza à estrutura e às interações, mas também se estende para fomentar a colaboração, a compreensão e a criação de software coeso e funcional.  
+
+Nesse contexto, convidamos você a refletir sobre a maneira pela qual a Ferramenta UML pode transformar as ideias em diagramas de classes e objetos, abrindo o caminho para a materialização de sistemas bem-sucedidos. 
+
+Como você acha que a capacidade da Ferramenta UML de transformar conceitos abstratos em representações visuais tangíveis pode impactar a compreensão, colaboração e criação de software de maneira mais eficaz? 
+
+Entre as ferramentas amplamente utilizadas para modelagem UML, destaca-se o Visual Paradigm. Com uma interface intuitiva e abrangente, ela não apenas suporta vários tipos de diagramas, como classes, objetos, sequência e atividade, mas também oferece recursos avançados, incluindo a geração de código a partir dos modelos. Além disso, possibilita a colaboração em equipe, simplificando a revisão e os comentários durante o processo de modelagem. 
+
+A seguir segue a reprodução do site oficial da ferramenta Visual Paradigm:
+
+
+Legenda: reprodução do site oficial da ferramenta Visual Paradigm.
+Fonte: https://www.visual-paradigm.com/
+Outra opção robusta é o Enterprise Architect, uma escolha popular para modelagem de software e sistemas. Oferecendo suporte a padrões UML e padrões específicos da indústria, essa ferramenta abrange diferentes níveis de abstração, desde a arquitetura de sistemas até detalhes de código. A integração com outras ferramentas de desenvolvimento, como Visual Studio e Eclipse, amplia suas capacidades. 
+
+A seguir segue a reprodução do site oficial da ferramenta Enterprise Architect: 
+
+
+Legenda: reprodução do site oficial da ferramenta Enterprise Architect.
+Fonte: https://sparxsystems.com/products/ea/
+A IBM Rational Software Architect se destaca pelo suporte abrangente a modelagem UML e engenharia de software. Integra-se a todo o ciclo de vida do desenvolvimento, permitindo análises de impacto, rastreabilidade e modelagem de processos de negócios. Seu foco na colaboração e gerenciamento de projetos a torna uma escolha sólida para equipes maiores. 
+
+Para quem procura uma ferramenta mais acessível, o Astah oferece uma interface amigável e uma variedade de diagramas, incluindo classes, objetos, sequência e caso de uso. Com recursos de colaboração em equipe e a capacidade de gerar código a partir dos modelos, é uma escolha prática para equipes que buscam eficiência. 
+
+A seguir segue a reprodução do site oficial da ferramenta Astah: 
+
+
+Legenda: reprodução do site oficial da ferramenta  Astah. 
+Fonte: https://astah.net/products/astah-uml/
+Já o Lucidchart e o Draw.io, sendo ferramentas baseadas na web, destacam-se pela colaboração em tempo real. Ambos permitem criar diagramas de classes, objetos e outros tipos de diagramas UML. Enquanto o Lucidchart integra-se a ferramentas como Google Drive e Microsoft Teams, o Draw.io é uma opção simples e eficaz para criação rápida de diagramas UML. 
+
+A seguir segue a reprodução do site oficial da ferramenta Lucidchart: 
+
+
+Legenda: Reprodução do site oficial da ferramenta Lucidchart. 
+Fonte: https://www.lucidchart.com
+Se você prefere uma abordagem baseada em texto, o PlantUML é uma escolha interessante. Ele permite criar diagramas UML a partir de descrições de texto, o que pode ser especialmente útil para equipes que desejam manter os modelos próximos ao código-fonte. 
+
+Finalmente, o StarUML, uma ferramenta de código aberto com uma interface amigável, também oferece suporte a vários tipos de diagramas UML. A possibilidade de gerar código em diversas linguagens a partir dos modelos torna-o uma opção flexível para aqueles que buscam uma solução gratuita. 
+
+A seguir segue a reprodução do site oficial da ferramenta StarUML: 
+
+
+Legenda: reprodução do site oficial da ferramenta StarUML.
+Fonte: https://staruml.io/
+A partir dessas informações, segue a tabela que contém um resumo de cada uma das ferramentas apresentadas: 
+
+Tabela 01 – Características das Ferramentas UML 
+
+Visual Paradigm 	Uma ferramenta UML abrangente que oferece suporte a uma ampla variedade de diagramas, incluindo diagramas de classes, objetos, sequência, caso de uso e muitos outros. Ela também possui recursos avançados de colaboração em equipe. 
+Enterprise Architect 	Uma ferramenta UML amplamente usada para modelagem de software e sistemas. Ela oferece suporte a uma variedade de padrões UML, permite a criação de diagramas de classes, objetos, sequência, colaboração, entre outros. 
+IBM Rational Software Architect 	IBM Rational Software Architect: uma ferramenta da IBM que fornece recursos abrangentes de modelagem UML. Ela permite criar, analisar e compartilhar modelos UML, além de oferecer suporte à engenharia de software. 
+Astah 	Anteriormente conhecida como Jude, é uma ferramenta UML fácil de usar que oferece uma variedade de diagramas UML. Ela também permite a integração com várias linguagens de programação para gerar código a partir dos modelos. 
+Lucidchart 	Embora não seja exclusivamente uma ferramenta UML, o Lucidchart oferece recursos para criar diagramas de classes, objetos e outros tipos de diagramas UML. Ele é baseado na web e permite colaboração em tempo real. 
+Draw.io 	Outra ferramenta baseada na web que suporta a criação de diagramas UML. Ela é gratuita e oferece recursos para vários tipos de diagramas, incluindo diagramas de classes e objetos. 
+PlantUML 	Uma ferramenta de código aberto que permite criar diagramas UML a partir de descrições de texto. Ele suporta uma variedade de tipos de diagramas e é especialmente útil para quem prefere uma abordagem baseada em texto. 
+StarUML 	Uma ferramenta UML de código aberto e poderosa que oferece suporte a uma variedade de diagramas UML. Ela é uma opção popular entre desenvolvedores que procuram uma solução gratuita e eficiente. 
+No vídeo a seguir, será possível observar o uso da ferramenta UML “Visual Paradigm” e como manipulá-la para criar diagramas de forma eficaz.
+
+O foco está na demonstração das funcionalidades da ferramenta, incluindo a criação de diagramas de classes. Será possível compreender o processo de navegação da interface, adicionar elementos aos diagramas, estabelecer relacionamentos e personalizar as representações gráficas.
+
+Ferramentas UML na Criação de Diagramas de Classes e Objetos
+
+
+Por fim, podemos relacionar que a escolha da ferramenta UML dependerá das necessidades do projeto, das preferências da equipe e das características específicas desejadas, mas essas opções fornecem uma ampla variedade de recursos para simplificar o processo de modelagem e criação de diagramas. 
+
+Conclusão
+Nesta unidade, você aprendeu sobre o processo de criação dos modelos de classes e a analisar a eficácia de diferentes modelagens. 
+
+Iniciamos nossa reflexão definindo o conceito de Classe e Objetos. Este princípio serviu como a base sobre a qual construímos nossa compreensão de como os objetos representam entidades do mundo real e como as classes fornecem os planos estruturais para esses objetos. Avançamos para compreender os estágios do Modelo de Classes, revelando que a modelagem de classes é um processo iterativo, desde a identificação de classes até a definição de atributos, métodos e relacionamentos. Isso nos permitiu construir sistemas sólidos e adaptáveis. 
+
+Além disso, discutimos sobre as técnicas de Identificação de Classes com as habilidades necessárias para identificar corretamente as classes centrais em um sistema. Essa habilidade de discernimento é uma base crucial para a criação de sistemas coesos e eficazes. O processo de construção do Modelo de Classes nos desafiou a olhar além das estruturas superficiais e a incorporar todos os tipos de relacionamentos, tipagem de atributos e métodos. Fomos encorajados a compreender as nuances das interações entre classes, bem como os comportamentos e características que cada classe possui. 
+
+Finalmente, discutimos sobre a construção do diagrama de Objetos que se trata de uma ferramenta valiosa para visualizar instâncias específicas das classes em ação. Além disso, vimos a possibilidade da utilização de diversas ferramentas UML para Criação dos Diagramas de Classes e Objetos, possibilitando a representação visual dos conceitos que aprendemos.  
+
+A partir de tudo o que foi discutido, somos capazes de criar modelos de classes coesos, aplicando técnicas de identificação e construção, e representá-los de maneira clara e concisa usando a ferramenta UML. 
+
+Referências 
+BACURAU, Rodrigo M.; LEAL, Brauliro G.; RAMOS, Ricardo A. Uma Abordagem para a Construção de Diagramas da UML Concomitante à Prototipação de Interface. 2011. Disponível em: http://www.univasf.edu.br/~brauliro.leal/pesquisa/Bacurau-5.pdf. Acesso em: 29 Ago. 2023. 
+
+BEZERRA, Eduardo. Princípios de análise e projeto de sistemas com UML. 2. ed. totalmente rev. e atual. Rio de Janeiro: Elsevier, c2007 e edições anteriores.  
+
+BOOCH, Grady; RUMBAUGH, James; JACOBSON, Ivar. UML: guia do usuário. 2. ed., rev. e atual Rio de Janeiro: Elsevier, c2006.  
+
+FOWLER, Martin. UML essencial. Grupo A, 2011. Disponível em: https://integrada.minhabiblioteca.com.br/#/books/9788560031382/. Acesso em: 29 ago. 2023. 
+
+LARMAN, Craig. Utilizando UML e padrões: uma introdução à análise e ao projeto orientados a objetos e ao desenvolvimento iterativo. 3. ed. Porto Alegre: Bookman, 2008 e edições anteriores.  
+
+LARMAN, Craig. Utilizando UML e padrões. Grupo A, 2011. Disponível em: https://integrada.minhabiblioteca.com.br/#/books/9788577800476/. Acesso em: 29 ago. 2023. 
+
+MATOS, Alexandre Veloso. UML: prático e descomplicado. 3. ed. São Paulo: Érica, 2003.  
+
+PODCAST PQANP. Como Criar Um Bom Diagrama de Classes. 2021. Disponível em: https://podcasts.google.com/feed/aHR0cHM6Ly9hbmNob3IuZm0vcy82MTYxNTc1NC9wb2RjYXN0L3Jzcw/episode/ZDY2YzcyNzUtNTBkOC00ZGRkLWIyMmYtOWNhNWM5M2NlZDhm?sa=X&ved=0CAIQuIEEahcKEwiYmdzni4KBAxUAAAAAHQAAAAAQLA&hl=pt-br. Acesso em: 29 Ago. 2023. 
+
+PRESSMAN, Roger S. Engenharia de software. São Paulo: Pearson Makron Books, 2011 e edições anteriores.  
+
+PROFESSOR GEORGE OLIVEIRA. Diagrama de Classes – Parte 1. 2021. Disponível em: https://www.youtube.com/watch?v=i24fkRkBIOw. Acesso em: 29 Ago. 2023. 
+
+SILVA, Ricardo Pereira. UML 2: modelagem orientada a objetos. Florianópolis: Visual Books, 2007.  
+
+SOMMERVILLE, Ian. Engenharia de software. 8. ed. São Paulo, SP: Pearson Education do Brasil, 2010.  
+
+WAZLAWICK, Raul Sidnei. Análise e projeto de sistemas de informação orientados a objetos. Rio de Janeiro: Campus, 2004. 
