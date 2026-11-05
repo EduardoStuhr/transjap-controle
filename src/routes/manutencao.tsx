@@ -177,6 +177,7 @@ function Manutencao() {
   const user = useAuthStore((snapshot) => snapshot.user);
   const canDeleteMaintenance = isAdminUser(user);
   const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [fleetSearch, setFleetSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<MaintenanceStatusFilter>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [showMaintenanceModal, setShowMaintenanceModal] = useState(false);
@@ -198,6 +199,10 @@ function Manutencao() {
     formatEquipmentReference(value, equipments) || "Sem equipamento";
 
   const filteredRecords = useMemo(() => {
+    const normalizeSearch = (value: string) =>
+      value.trim().toUpperCase().replace(/^(?:FROTA|FR)[-\s]*/, "").replace(/[^A-Z0-9]/g, "");
+    const query = normalizeSearch(fleetSearch);
+
     return records.filter((record) => {
       const matchesType =
         !selectedType || record.type.toLowerCase().includes(selectedType.toLowerCase());
@@ -206,16 +211,19 @@ function Manutencao() {
         (statusFilter === "open" && record.status !== "Concluída") ||
         (statusFilter === "completed" && record.status === "Concluída");
 
-      return matchesType && matchesStatus;
+      const fleetCode = formatEquipmentReference(record.equipment, equipments).split(" - ")[0];
+      const matchesFleet = !fleetSearch.trim() || (Boolean(query) && normalizeSearch(fleetCode).includes(query));
+
+      return matchesType && matchesStatus && matchesFleet;
     });
-  }, [records, selectedType, statusFilter]);
+  }, [records, selectedType, statusFilter, fleetSearch, equipments]);
   const visibleOpenRecords = useMemo(
     () => filteredRecords.filter((record) => record.status !== "Concluída"),
     [filteredRecords],
   );
   const exportFilterDescription = `Tipo: ${selectedType || "Todos"} · Status da tela: ${
     STATUS_FILTERS.find((filter) => filter.value === statusFilter)?.label || "Todas"
-  }`;
+  }${fleetSearch.trim() ? ` · Frota: ${fleetSearch.trim()}` : ""}`;
 
   const selectedRecord = records.find((record) => record.id === selectedRecordId) || null;
   const selectedEquipment = findEquipmentForMaintenance(selectedRecord, equipments);
@@ -641,6 +649,28 @@ function Manutencao() {
                 </button>
               )}
             </div>
+          </div>
+        </div>
+
+        <div className="px-3 py-3 sm:px-6 border-b border-border-low">
+          <label
+            htmlFor="maintenance-fleet-search"
+            className="block text-xs font-black uppercase tracking-widest text-on-surface-variant mb-2"
+          >
+            Buscar por frota
+          </label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" aria-hidden="true">
+              <Icon name="search" />
+            </span>
+            <input
+              id="maintenance-fleet-search"
+              type="search"
+              value={fleetSearch}
+              onChange={(event) => setFleetSearch(event.target.value)}
+              placeholder="Digite a frota. Ex.: 242"
+              className="w-full pl-10 pr-3 py-2 bg-surface-highest border border-border-low rounded-lg text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
+            />
           </div>
         </div>
 
