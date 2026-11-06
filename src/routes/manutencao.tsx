@@ -119,6 +119,7 @@ const TYPES: MaintenanceType[] = MAINTENANCE_TYPE_OPTIONS.map((name) => ({
 }));
 
 const EMPTY_MAINTENANCE: MaintenanceDraft = {
+  hourmeter: null,
   equipment: "",
   obra: "",
   type: "Preventiva",
@@ -702,7 +703,7 @@ function Manutencao() {
                       "Finalização",
                       "Tipo",
                       "Item",
-                      "Aberto por",
+                      "Horímetro",
                       "Custo",
                       "Status",
                       canDeleteMaintenance ? "Ações" : null,
@@ -874,6 +875,12 @@ function Metric({
   );
 }
 
+function formatMaintenanceHourmeter(value: number | null | undefined) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? `${value.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} h`
+    : "—";
+}
+
 function maintenanceFinishedDate(record: Pick<MaintenanceRecord, "status" | "finishedAt">) {
   if (record.status !== "Concluída") return "Em aberto";
   if (!record.finishedAt) return "—";
@@ -931,7 +938,7 @@ function MaintenanceTableRow({
       <td className="px-6 py-4 text-sm font-medium text-on-surface">{record.type}</td>
       <td className="px-6 py-4 text-sm font-bold text-on-surface">{record.item || "—"}</td>
       <td className="px-6 py-4 text-sm font-bold text-on-surface-variant">
-        {record.submittedBy || "—"}
+        {formatMaintenanceHourmeter(record.hourmeter)}
       </td>
       <td className="px-6 py-4 text-sm font-black text-primary whitespace-nowrap">
         {totalCost.toLocaleString("pt-BR", {
@@ -1041,8 +1048,8 @@ function MaintenanceCard({
       </div>
       <dl className="space-y-2 text-xs text-on-surface-variant mb-3 pb-3 border-b border-border-low">
         <div className="flex justify-between">
-          <dt>Aberto por:</dt>
-          <dd className="font-bold text-on-surface">{record.submittedBy || "—"}</dd>
+          <dt>Horímetro:</dt>
+          <dd className="font-bold text-on-surface">{formatMaintenanceHourmeter(record.hourmeter)}</dd>
         </div>
         <div className="flex justify-between">
           <dt>Abertura:</dt>
@@ -1113,7 +1120,6 @@ function MaintenanceFormDialog({
   onDraftChange: (draft: MaintenanceDraft) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  const user = useAuthStore((snapshot) => snapshot.user);
   const setValue = <K extends keyof MaintenanceDraft>(key: K, value: MaintenanceDraft[K]) =>
     onDraftChange({ ...draft, [key]: value });
 
@@ -1124,13 +1130,21 @@ function MaintenanceFormDialog({
           <DialogTitle className="text-2xl font-black uppercase">Registrar Manutenção</DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="flex items-center gap-2 rounded-lg border border-border-low bg-surface-highest px-3 py-2 text-sm">
-            <Icon name="person" className="text-primary text-base" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant">
-              Aberto por:
-            </span>
-            <span className="font-bold text-on-surface">{user?.name || "Usuário"}</span>
-          </div>
+          <label className="block text-xs font-black uppercase tracking-widest text-on-surface-variant">
+            Horímetro (h)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={draft.hourmeter ?? ""}
+              onChange={(event) =>
+                setValue("hourmeter", event.target.value === "" ? null : event.target.valueAsNumber)
+              }
+              placeholder="Ex.: 12500"
+              className="mt-2 w-full px-3 py-2 bg-surface-highest border border-border-low rounded-lg text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
+            />
+          </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <SelectField
               label="Equipamento"
@@ -1564,6 +1578,7 @@ function MaintenanceDetailsDialog({
               <div className="grid grid-cols-3 sm:grid-cols-2 gap-2 sm:gap-3">
                 <Info label="OS" value={record.id} valueClassName="break-all" />
                 <Info label="Tipo" value={record.type} />
+                <Info label="Horímetro" value={formatMaintenanceHourmeter(record.hourmeter)} />
                 <Info label="Status" value={record.status} />
                 <Info
                   label="Aberto por"

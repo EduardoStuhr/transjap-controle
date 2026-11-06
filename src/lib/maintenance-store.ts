@@ -101,6 +101,7 @@ export type MaintenanceRecord = {
   item: string;
   serviceDescription: string;
   submittedBy: string;
+  hourmeter?: number | null;
   supplierName: string;
   materialDescription: string;
   cost: number;
@@ -114,6 +115,7 @@ export type MaintenanceRecord = {
 export type MaintenanceDraft = Pick<
   MaintenanceRecord,
   | "equipment"
+  | "hourmeter"
   | "obra"
   | "type"
   | "status"
@@ -404,6 +406,7 @@ function normalizeRecord(record: Partial<MaintenanceRecord>): MaintenanceRecord 
     item: record.item || "",
     serviceDescription: record.serviceDescription || "",
     submittedBy: record.submittedBy || "",
+    hourmeter: typeof record.hourmeter === "number" && Number.isFinite(record.hourmeter) && record.hourmeter >= 0 ? record.hourmeter : null,
     supplierName: record.supplierName || "",
     materialDescription: record.materialDescription || "",
     cost: typeof record.cost === "number" ? record.cost : 0,
@@ -581,6 +584,9 @@ export function useMaintenanceActions() {
 
   return {
     async createRecord(draft: MaintenanceDraft) {
+      if (draft.hourmeter != null && (!Number.isFinite(draft.hourmeter) || draft.hourmeter < 0)) {
+        throw new Error("Informe um horímetro válido, maior ou igual a zero.");
+      }
       const createdAt = new Date().toLocaleDateString("pt-BR");
       const timestamp = nowIso();
       const submittedBy = currentUserName();
@@ -623,6 +629,7 @@ export function useMaintenanceActions() {
         item: draft.item.trim(),
         serviceDescription: draft.serviceDescription.trim(),
         submittedBy,
+        hourmeter: draft.hourmeter ?? null,
         supplierName: draft.supplierName.trim(),
         materialDescription: draft.materialDescription.trim(),
         cost: typeof draft.cost === "number" && draft.cost > 0 ? draft.cost : 0,
