@@ -176,6 +176,9 @@ export function useEquipmentStore<T>(selector: Selector<T>): T {
       return rows as unknown as Equipment[];
     },
     staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
     // Show seed data while the real source loads, without treating it as cached data.
     placeholderData: SEED_EQUIPMENTS,
   });

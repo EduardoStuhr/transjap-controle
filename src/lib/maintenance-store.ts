@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createMaintenanceRecord,
@@ -136,10 +135,8 @@ const QK = ["maintenance"] as const;
 const STORAGE_KEY = "transjap:fleet-command:maintenance:v2";
 const LEGACY_STORAGE_KEY = "transjap:fleet-command:maintenance:v1";
 const DELETED_IDS_STORAGE_KEY = "transjap:fleet-command:maintenance:deleted-ids:v1";
-const REMOTE_SYNCED_STORAGE_KEY = "transjap:fleet-command:maintenance:remote-synced:v1";
 const EMPTY_STATE: MaintenanceState = { records: [] };
 
-let localMigrationStarted = false;
 
 function isBrowser() {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -455,66 +452,12 @@ function unmarkDeletedRecordId(id: string) {
   writeDeletedRecordIds(ids);
 }
 
-function hasSyncedRemoteMaintenance() {
-  return isBrowser() && window.localStorage.getItem(REMOTE_SYNCED_STORAGE_KEY) === "1";
-}
-
-function markRemoteMaintenanceSynced() {
-  if (!isBrowser()) return;
-  window.localStorage.setItem(REMOTE_SYNCED_STORAGE_KEY, "1");
-}
-
 function filterDeletedRecords(state: MaintenanceState): MaintenanceState {
   const deletedIds = readDeletedRecordIds();
   if (deletedIds.size === 0) return state;
 
   return {
     records: state.records.filter((record) => !deletedIds.has(record.id)),
-  };
-}
-
-function timestampMs(value: string | undefined) {
-  if (!value) return 0;
-  if (value.includes("/")) {
-    const [d, m, y] = value.split("/").map(Number);
-    if (Number.isFinite(d) && Number.isFinite(m) && Number.isFinite(y)) {
-      return new Date(y, m - 1, d).getTime();
-    }
-  }
-
-  const parsed = new Date(value).getTime();
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function recordFreshness(record: MaintenanceRecord) {
-  return Math.max(
-    timestampMs(record.createdAt),
-    timestampMs(record.startedAt),
-    timestampMs(record.finishedAt),
-    ...record.timeline.map((event) => timestampMs(event.timestamp)),
-    ...record.costEntries.map((entry) => timestampMs(entry.createdAt)),
-    ...record.steps.flatMap((step) => [timestampMs(step.startedAt), timestampMs(step.completedAt)]),
-  );
-}
-
-function mergeMaintenanceStates(local: MaintenanceState, remote: MaintenanceState) {
-  const deletedIds = readDeletedRecordIds();
-  const byId = new Map<string, MaintenanceRecord>();
-
-  remote.records.forEach((record) => {
-    if (!deletedIds.has(record.id)) byId.set(record.id, record);
-  });
-
-  local.records.forEach((record) => {
-    if (deletedIds.has(record.id)) return;
-    const remoteRecord = byId.get(record.id);
-    if (!remoteRecord || recordFreshness(record) > recordFreshness(remoteRecord)) {
-      byId.set(record.id, record);
-    }
-  });
-
-  return {
-    records: Array.from(byId.values()).sort((a, b) => recordFreshness(b) - recordFreshness(a)),
   };
 }
 
@@ -534,7 +477,6 @@ function readStorage(): MaintenanceState {
 function writeStorage(nextState: MaintenanceState) {
   if (!isBrowser()) return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-  markRemoteMaintenanceSynced();
 }
 
 function nextOpenStep(steps: MaintenanceStep[]) {
@@ -557,38 +499,6 @@ function upsertRecord(records: MaintenanceRecord[], record: MaintenanceRecord) {
   return [record, ...records.filter((current) => current.id !== record.id)];
 }
 
-function useLocalMaintenanceMigration(remoteState: MaintenanceState | undefined, enabled: boolean) {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (!enabled || !remoteState || localMigrationStarted) return;
-
-    const localState = readStorage();
-    const remoteIds = new Set(remoteState.records.map((record) => record.id));
-    const deletedIds = readDeletedRecordIds();
-    const allowBootstrap = !hasSyncedRemoteMaintenance() && remoteIds.size === 0;
-    const records = localState.records.filter(
-      (record) => !deletedIds.has(record.id) && !remoteIds.has(record.id) && allowBootstrap,
-    );
-
-    if (records.length === 0) {
-      writeStorage(mergeMaintenanceStates(localState, remoteState));
-      return;
-    }
-
-    localMigrationStarted = true;
-    Promise.all(records.map((record) => createMaintenanceRecord({ data: record })))
-      .then(() => {
-        writeStorage(mergeMaintenanceStates(readStorage(), remoteState));
-        localMigrationStarted = false;
-        return queryClient.refetchQueries({ queryKey: QK, type: "active" });
-      })
-      .catch(() => {
-        localMigrationStarted = false;
-      });
-  }, [enabled, queryClient, remoteState]);
-}
-
 export function getMaintenanceAlerts(_records: MaintenanceRecord[]) {
   return [] as Array<{
     id: string;
@@ -609,20 +519,27 @@ export function getMaintenanceTotalCost(
 }
 
 export function useMaintenanceStore<T>(selector: MaintenanceSelector<T>): T {
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: QK,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const remote = normalizeState(await listMaintenance());
-      const merged = mergeMaintenanceStates(readStorage(), remote);
-      writeStorage(merged);
-      return merged;
+      signal.throwIfAborted();
+      // Local snapshots must never resurrect records removed from the server.
+      // Keep optimistic writes stable until their mutation has finished.
+      if (queryClient.isMutating({ mutationKey: ["maintenance-write"] }) > 0) {
+        return getCachedState(queryClient);
+      }
+      writeStorage(remote);
+      return remote;
     },
     staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
     retry: 1,
     placeholderData: () => readStorage(),
   });
-
-  useLocalMaintenanceMigration(query.data, query.isSuccess && !query.isPlaceholderData);
 
   return selector(query.data ?? readStorage());
 }
@@ -631,14 +548,17 @@ export function useMaintenanceActions() {
   const queryClient = useQueryClient();
 
   const createMutation = useMutation({
+    mutationKey: ["maintenance-write"],
     mutationFn: (record: MaintenanceRecord) => createMaintenanceRecord({ data: record }),
   });
 
   const updateMutation = useMutation({
+    mutationKey: ["maintenance-write"],
     mutationFn: (record: MaintenanceRecord) => updateMaintenanceRecord({ data: record }),
   });
 
   const deleteMutation = useMutation({
+    mutationKey: ["maintenance-write"],
     mutationFn: (id: string) => deleteMaintenanceRecord({ data: id }),
   });
 
