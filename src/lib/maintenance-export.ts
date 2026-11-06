@@ -43,6 +43,41 @@ function formatTimestamp(value: string) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("pt-BR");
 }
 
+function getLatestCommentDate(record: MaintenanceRecord): string {
+  const comments = (record.comments || []).filter(
+    (comment) => comment && typeof comment.text === "string" && comment.text.trim(),
+  );
+  if (comments.length > 0) {
+    const latest = [...comments].sort((a, b) => {
+      const timeA = new Date(a.createdAt).getTime();
+      const timeB = new Date(b.createdAt).getTime();
+      return !Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB
+        ? timeB - timeA
+        : comments.indexOf(b) - comments.indexOf(a);
+    })[0];
+    return latest.createdAt || "";
+  }
+
+  const event = (record.timeline || []).find(
+    (entry) =>
+      entry && typeof entry.note === "string" && entry.note.trim() &&
+      (entry.action?.toLowerCase().includes("comentário") ||
+        entry.action?.toLowerCase().includes("comentario")),
+  );
+  if (event) return event.timestamp || "";
+
+  return [...(record.steps || [])].reverse().find(
+    (step) => step && typeof step.completionComment === "string" && step.completionComment.trim(),
+  )?.completedAt || "";
+}
+
+function formatCommentDate(value: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
 type MaintenanceReportOptions = {
   formatEquipment?: (equipment: string) => string;
   filterDescription?: string;
@@ -59,6 +94,7 @@ export type MaintenanceReportRow = {
   status: string;
   obra: string;
   comment: string;
+  commentDate?: string;
   createdAt: string;
   daysStopped: number;
 };
@@ -113,6 +149,7 @@ export function prepareOpenMaintenanceRows(
         status: record.status,
         obra: record.obra || "—",
         comment: latestComment ? latestComment : "—",
+        commentDate: latestComment ? formatCommentDate(getLatestCommentDate(record)) : "",
         createdAt: record.createdAt || "—",
         daysStopped: maintenanceDaysStopped(record.createdAt),
       };
@@ -297,7 +334,7 @@ export function buildOpenMaintenancePdfHtml(
         <td class="description-cell">${escapeHtml(row.serviceDescription)}</td>
         <td class="user-cell">${escapeHtml(row.submittedBy)}</td>
         <td class="obra-cell"><span class="status-pill">${escapeHtml(row.obra)}</span></td>
-        <td class="comment-cell">${escapeHtml(row.comment)}</td>
+        <td class="comment-cell">${row.commentDate ? `<small class="comment-date">${escapeHtml(row.commentDate)}</small>` : ""}${escapeHtml(row.comment)}</td>
         <td class="date-cell">${escapeHtml(row.createdAt)}</td>
         <td class="numeric days-cell"><strong>${row.daysStopped}</strong></td>
       </tr>`,
@@ -332,6 +369,7 @@ export function buildOpenMaintenancePdfHtml(
       .maintenance-report .item-cell { min-width: 75px; max-width: 120px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
       .maintenance-report .description-cell { min-width: 120px; max-width: 220px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
       .maintenance-report .comment-cell { min-width: 130px; max-width: 240px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
+      .maintenance-report .comment-date { display: block; margin-bottom: 3px; font-size: 7px; font-weight: 600; color: #666; line-height: 1.2; }
       .status-pill { display: inline-block; border-radius: 999px; padding: 2px 7px;
         background: #fff3b0; color: #4a3b00; font-weight: 700; white-space: nowrap; font-size: 8px; }
       .numeric { text-align: right; font-variant-numeric: tabular-nums; }
