@@ -772,6 +772,31 @@ export function useMaintenanceActions() {
       });
     },
 
+    async updateServiceDetails(recordId: string, item: string, serviceDescription: string) {
+      const nextItem = item.trim();
+      const nextService = serviceDescription.trim();
+      if (!nextItem || !nextService) {
+        throw new Error("Informe o componente e o serviço a executar.");
+      }
+
+      const record = getCachedState(queryClient).records.find((candidate) => candidate.id === recordId);
+      if (!record) throw new Error("Manutenção não encontrada.");
+      if (record.item === nextItem && record.serviceDescription === nextService) return record;
+
+      return updateRecord({
+        ...record,
+        item: nextItem,
+        serviceDescription: nextService,
+        timeline: [
+          timeline(
+            "Componente e serviço atualizados",
+            `Componente: ${nextItem} · Serviço: ${nextService}`,
+          ),
+          ...record.timeline,
+        ],
+      });
+    },
+
     async updateObra(recordId: string, obra: string) {
       const current = getCachedState(queryClient);
       const record = current.records.find((candidate) => candidate.id === recordId);

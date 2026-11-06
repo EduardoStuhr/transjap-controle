@@ -1275,6 +1275,9 @@ function MaintenanceDetailsDialog({
   const [restoringRecord, setRestoringRecord] = useState(false);
   const [savingEquipmentStatus, setSavingEquipmentStatus] = useState(false);
   const [equipmentStatusDraft, setEquipmentStatusDraft] = useState<EquipmentStatus | "">("");
+  const [editingService, setEditingService] = useState(false);
+  const [serviceDraft, setServiceDraft] = useState({ item: "", serviceDescription: "" });
+  const [savingService, setSavingService] = useState(false);
   const [savingObra, setSavingObra] = useState(false);
   const [commentDraft, setCommentDraft] = useState("");
   const [savingComment, setSavingComment] = useState(false);
@@ -1289,12 +1292,40 @@ function MaintenanceDetailsDialog({
   }, [equipment?.id]);
 
   useEffect(() => {
+    setEditingService(false);
     setWaitingPart("");
     setCostDraft({ supplierName: "", partName: "", amount: 0 });
     setRemoveCostTarget(null);
     setCompletionNote("");
     setCommentDraft("");
   }, [record?.id]);
+
+  const saveServiceDetails = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!record || savingService) return;
+    if (!serviceDraft.item.trim() || !serviceDraft.serviceDescription.trim()) {
+      toast.error("Informe o componente e o serviço a executar.");
+      return;
+    }
+
+    setSavingService(true);
+    try {
+      const updatedRecord = await actions.updateServiceDetails(
+        record.id,
+        serviceDraft.item,
+        serviceDraft.serviceDescription,
+      );
+      setRecord(updatedRecord);
+      setEditingService(false);
+      toast.success("Componente e serviço atualizados.");
+    } catch (error) {
+      toast.error("Não foi possível salvar as alterações.", {
+        description: getErrorMessage(error),
+      });
+    } finally {
+      setSavingService(false);
+    }
+  };
 
   const saveComment = async () => {
     if (!record || !commentDraft.trim()) return;
@@ -1611,22 +1642,71 @@ function MaintenanceDetailsDialog({
                   </div>
                 </div>
               </div>
-              <div className="bg-surface-highest border border-border-low rounded-lg p-3 sm:p-4">
-                <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-on-surface-variant">
-                  Item / Componente
-                </p>
-                <p className="text-sm font-bold text-on-surface mt-1 break-words">
-                  {record.item || "—"}
-                </p>
-              </div>
-              <div className="bg-surface-highest border border-border-low rounded-lg p-3 sm:p-4">
-                <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-on-surface-variant">
-                  Serviço a executar
-                </p>
-                <p className="text-sm text-on-surface mt-1 whitespace-pre-wrap break-words">
-                  {record.serviceDescription || "—"}
-                </p>
-              </div>
+              {editingService ? (
+                <form
+                  onSubmit={saveServiceDetails}
+                  className="bg-surface-highest border border-border-low rounded-lg p-3 sm:p-4 space-y-4"
+                >
+                  <fieldset disabled={savingService} className="space-y-4">
+                    <Field
+                      label="Item / Componente"
+                      value={serviceDraft.item}
+                      required
+                      onChange={(item) => setServiceDraft((current) => ({ ...current, item }))}
+                    />
+                    <TextArea
+                      label="Serviço a executar"
+                      value={serviceDraft.serviceDescription}
+                      onChange={(serviceDescription) =>
+                        setServiceDraft((current) => ({ ...current, serviceDescription }))
+                      }
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" isLoading={savingService}>
+                        Salvar alterações
+                      </Button>
+                      <Button type="button" variant="outline" onClick={() => setEditingService(false)}>
+                        Cancelar
+                      </Button>
+                    </div>
+                  </fieldset>
+                </form>
+              ) : (
+                <div className="bg-surface-highest border border-border-low rounded-lg p-3 sm:p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-on-surface-variant">
+                      Item / Componente
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="gap-2"
+                      onClick={() => {
+                        setServiceDraft({
+                          item: record.item || "",
+                          serviceDescription: record.serviceDescription || "",
+                        });
+                        setEditingService(true);
+                      }}
+                    >
+                      <Icon name="edit" />
+                      Editar componente e serviço
+                    </Button>
+                  </div>
+                  <p className="text-sm font-bold text-on-surface break-words">
+                    {record.item || "—"}
+                  </p>
+                  <div>
+                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-on-surface-variant">
+                      Serviço a executar
+                    </p>
+                    <p className="text-sm text-on-surface mt-1 whitespace-pre-wrap break-words">
+                      {record.serviceDescription || "—"}
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="bg-surface-highest border border-border-low rounded-lg p-3 sm:p-4">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <label
