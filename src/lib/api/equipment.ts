@@ -145,8 +145,13 @@ export const listEquipment = createServerFn({ method: "GET" }).handler(async () 
     return getLocalEquipmentRows();
   }
 
-  await seedEquipmentIfEmpty(d1);
   const db = getDb(d1);
+  const rows = await db.select().from(equipmentTable).all();
+  // Normal reads must not run catalog inserts and location backfills.
+  // Those sequential writes delay every client and every polling request.
+  if (rows.length > 0) return rows;
+
+  await seedEquipmentIfEmpty(d1);
   return db.select().from(equipmentTable).all();
 });
 
