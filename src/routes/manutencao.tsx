@@ -698,6 +698,8 @@ function Manutencao() {
                   <tr>
                     {[
                       "Equipamento",
+                      "Abertura",
+                      "Finalização",
                       "Tipo",
                       "Item",
                       "Aberto por",
@@ -872,6 +874,15 @@ function Metric({
   );
 }
 
+function maintenanceFinishedDate(record: Pick<MaintenanceRecord, "status" | "finishedAt">) {
+  if (record.status !== "Concluída") return "Em aberto";
+  if (!record.finishedAt) return "—";
+  const date = new Date(record.finishedAt);
+  return Number.isNaN(date.getTime())
+    ? formatBrDate(record.finishedAt)
+    : date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
 function MaintenanceTableRow({
   record,
   onOpen,
@@ -910,6 +921,12 @@ function MaintenanceTableRow({
             {formatEquipment(record.equipment)}
           </span>
         </div>
+      </td>
+      <td className="px-6 py-4 text-sm text-on-surface-variant whitespace-nowrap">
+        {formatBrDate(record.createdAt)}
+      </td>
+      <td className="px-6 py-4 text-sm text-on-surface-variant whitespace-nowrap">
+        {maintenanceFinishedDate(record)}
       </td>
       <td className="px-6 py-4 text-sm font-medium text-on-surface">{record.type}</td>
       <td className="px-6 py-4 text-sm font-bold text-on-surface">{record.item || "—"}</td>
@@ -1022,14 +1039,18 @@ function MaintenanceCard({
           })}
         </span>
       </div>
-      <dl className="hidden sm:block space-y-2 text-xs text-on-surface-variant mb-3 pb-3 border-b border-border-low">
+      <dl className="space-y-2 text-xs text-on-surface-variant mb-3 pb-3 border-b border-border-low">
         <div className="flex justify-between">
           <dt>Aberto por:</dt>
           <dd className="font-bold text-on-surface">{record.submittedBy || "—"}</dd>
         </div>
         <div className="flex justify-between">
-          <dt>Criado em:</dt>
+          <dt>Abertura:</dt>
           <dd className="font-bold text-on-surface">{formatBrDate(record.createdAt)}</dd>
+        </div>
+        <div className="flex justify-between gap-2">
+          <dt>Finalização:</dt>
+          <dd className="font-bold text-on-surface">{maintenanceFinishedDate(record)}</dd>
         </div>
         <div className="flex justify-between gap-2">
           <dt>Item / Componente:</dt>
