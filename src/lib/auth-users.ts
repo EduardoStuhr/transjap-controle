@@ -13,13 +13,15 @@ export type AuthUser = {
     | "Wando"
     | "Diego"
     | "Natalia"
-    | "Teste";
+    | "Teste"
+    | "Romualdo";
   role: UserRole;
 };
 
 export type AuthUserWithPassword = AuthUser & { password: string };
 
 export const LOCAL_USERS: AuthUserWithPassword[] = [
+  { id: "usr-romualdo", name: "Romualdo", role: "operacional", password: "Transjap2026*" },
   { id: "usr-eduardo", name: "Eduardo", role: "admin", password: "Transjap2026*" },
   { id: "usr-davi", name: "Davi", role: "admin", password: "Transjap2026*" },
   { id: "usr-luiz", name: "Luiz", role: "admin", password: "Transjap2026*" },
