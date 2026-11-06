@@ -14,6 +14,8 @@ type Props = {
   records: MaintenanceRecord[];
   equipments: Equipment[];
   onRecordClick: (id: string) => void;
+  isLoading?: boolean;
+  loadError?: boolean;
 };
 
 function parseCreatedAt(createdAt: string): number {
@@ -78,7 +80,7 @@ function toneForStatus(status: MaintenanceStatus, days: number) {
   };
 }
 
-export function EquipmentsInMaintenancePanel({ records, equipments, onRecordClick }: Props) {
+export function EquipmentsInMaintenancePanel({ records, equipments, onRecordClick, isLoading = false, loadError = false }: Props) {
   const active = useMemo(
     () => sortActiveMaintenanceRecords(records.filter(isActiveMaintenanceRecord)),
     [records],
@@ -87,6 +89,19 @@ export function EquipmentsInMaintenancePanel({ records, equipments, onRecordClic
     () => getStoppedMaintenanceRecords(records, equipments).length,
     [records, equipments],
   );
+
+  if (isLoading) {
+    return (
+      <section className="mb-6 rounded-lg border border-border-low bg-surface-container p-6" aria-busy={!loadError} aria-live="polite">
+        <h2 className="text-lg font-black uppercase text-on-surface">Equipamentos parados</h2>
+        <p className="mt-2 text-sm text-on-surface-variant" role={loadError ? "alert" : "status"}>
+          {loadError
+            ? "Não foi possível consultar a situação dos equipamentos. Verifique sua conexão e tente atualizar."
+            : "Consultando a situação atual dos equipamentos…"}
+        </p>
+      </section>
+    );
+  }
 
   if (active.length === 0) {
     return (

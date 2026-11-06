@@ -171,7 +171,8 @@ function Manutencao() {
   const maintenanceActions = useMaintenanceActions();
   const equipmentActions = useEquipmentActions();
   const records = useMaintenanceStore((snapshot) => snapshot.records);
-  const equipments = useEquipmentStore((snapshot) => snapshot.equipments);
+  const equipmentState = useEquipmentStore((snapshot) => snapshot);
+  const equipments = equipmentState.equipments;
   const inventoryItems = useInventoryStore((snapshot) => snapshot.items);
   const movements = useInventoryStore((snapshot) => snapshot.movements);
   const user = useAuthStore((snapshot) => snapshot.user);
@@ -448,6 +449,8 @@ function Manutencao() {
       </div>
 
       <EquipmentsInMaintenancePanel
+        isLoading={equipmentState.isLoading}
+        loadError={equipmentState.hasError}
         records={records}
         equipments={equipments}
         onRecordClick={(id) => setSelectedRecordId(id)}

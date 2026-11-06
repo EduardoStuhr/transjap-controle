@@ -117,7 +117,7 @@ export const SEED_EQUIPMENTS: Equipment[] = [
 
 const QK = ["equipment"] as const;
 
-type EquipmentState = { equipments: Equipment[] };
+type EquipmentState = { equipments: Equipment[]; isLoading: boolean; hasError: boolean };
 type Selector<T> = (state: EquipmentState) => T;
 
 function statusTone(status: EquipmentStatus): EquipmentTone {
@@ -166,7 +166,7 @@ function draftToEquipment(draft: EquipmentDraft, previous?: Equipment): Equipmen
  * Selector signature is identical — no component changes needed.
  */
 export function useEquipmentStore<T>(selector: Selector<T>): T {
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: QK,
     queryFn: async () => {
       const rows = await listEquipment();
@@ -179,11 +179,9 @@ export function useEquipmentStore<T>(selector: Selector<T>): T {
     refetchInterval: 15_000,
     refetchOnWindowFocus: "always",
     refetchOnReconnect: "always",
-    // Show seed data while the real source loads, without treating it as cached data.
-    placeholderData: SEED_EQUIPMENTS,
   });
 
-  return selector({ equipments: data ?? SEED_EQUIPMENTS });
+  return selector({ equipments: data ?? [], isLoading: data === undefined, hasError: isError });
 }
 
 /**
