@@ -156,7 +156,28 @@ function RootComponent() {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator) || import.meta.env.DEV) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    let disposed = false;
+    let registration: ServiceWorkerRegistration | undefined;
+    const checkForUpdate = () => {
+      if (document.visibilityState === "visible") {
+        void registration?.update().catch(() => undefined);
+      }
+    };
+    void navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((result) => {
+        if (disposed) return;
+        registration = result;
+        checkForUpdate();
+      })
+      .catch(() => undefined);
+    window.addEventListener("focus", checkForUpdate);
+    document.addEventListener("visibilitychange", checkForUpdate);
+    return () => {
+      disposed = true;
+      window.removeEventListener("focus", checkForUpdate);
+      document.removeEventListener("visibilitychange", checkForUpdate);
+    };
   }, []);
 
   return (

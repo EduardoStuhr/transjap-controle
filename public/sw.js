@@ -1,4 +1,4 @@
-const CACHE_NAME = "transjap-sistema-v3";
+const CACHE_NAME = "transjap-sistema-v4";
 const APP_ORIGIN = "https://sistema-transjap.com.br";
 const APP_SHELL = [
   "/",
@@ -22,36 +22,43 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+        Promise.all(keys.filter((key) => key.startsWith("transjap-sistema-") && key !== CACHE_NAME).map((key) => caches.delete(key))),
       ),
   );
   self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-
   const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/") || Response.error()));
+    event.respondWith(
+      fetch(new Request(request, { cache: "no-cache" })).catch(async () =>
+        (await caches.match("/")) || Response.error(),
+      ),
+    );
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached || Response.error());
+  // Only static files belong in the offline cache; API and server-function
+  // responses must always come from the server.
+  if (!["script", "style", "image", "font", "manifest"].includes(request.destination)) return;
 
-      return cached || network;
-    }),
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(new Request(request, { cache: "no-cache" }));
+        if (response.ok && response.type === "basic") {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        return (await cache.match(request)) || Response.error();
+      }
+    })(),
   );
 });
 
