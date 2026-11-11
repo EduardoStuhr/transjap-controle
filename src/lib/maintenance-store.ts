@@ -699,6 +699,25 @@ export function useMaintenanceActions() {
       });
     },
 
+    async updateHourmeter(recordId: string, hourmeter: number | null) {
+      if (hourmeter !== null && (!Number.isFinite(hourmeter) || hourmeter < 0)) {
+        throw new Error("Informe um horímetro válido, maior ou igual a zero.");
+      }
+      const record = getCachedState(queryClient).records.find((candidate) => candidate.id === recordId);
+      if (!record) throw new Error("Manutenção não encontrada.");
+      if (record.status === "Concluída") throw new Error("Esta manutenção já está concluída.");
+      if ((record.hourmeter ?? null) === hourmeter) return record;
+
+      return updateRecord({
+        ...record,
+        hourmeter,
+        timeline: [
+          timeline("Horímetro atualizado", hourmeter === null ? "Horímetro removido" : `${hourmeter.toLocaleString("pt-BR")} h`),
+          ...record.timeline,
+        ],
+      });
+    },
+
     async updateServiceDetails(recordId: string, item: string, serviceDescription: string) {
       const nextItem = item.trim();
       const nextService = serviceDescription.trim();

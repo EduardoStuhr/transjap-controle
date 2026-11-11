@@ -44,6 +44,7 @@ export const FLEET_EQUIPMENT_CATALOG: readonly FleetEquipmentCatalogItem[] = [
   { id: "FR-108", model: "Mini-escavadeira - 302.5" },
   { id: "FR-118", model: "Mini-escavadeira - 302.5" },
   { id: "FR-120", model: "Escavadeira Hidráulica - 336 DL" },
+  { id: "FR-122", model: "KOMBI" },
   { id: "FR-124", model: "Trator de Pneus - A950 4x4" },
   { id: "FR-128", model: "Trator de esteiras - D6N" },
   { id: "FR-130", model: "Trator de esteiras - D5E" },

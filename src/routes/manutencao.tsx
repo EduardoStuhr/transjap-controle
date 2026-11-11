@@ -1316,6 +1316,8 @@ function MaintenanceDetailsDialog({
   const [editingService, setEditingService] = useState(false);
   const [serviceDraft, setServiceDraft] = useState({ item: "", serviceDescription: "" });
   const [savingService, setSavingService] = useState(false);
+  const [hourmeterDraft, setHourmeterDraft] = useState("");
+  const [savingHourmeter, setSavingHourmeter] = useState(false);
   const [savingObra, setSavingObra] = useState(false);
   const [commentDraft, setCommentDraft] = useState("");
   const [savingComment, setSavingComment] = useState(false);
@@ -1331,12 +1333,33 @@ function MaintenanceDetailsDialog({
 
   useEffect(() => {
     setEditingService(false);
+    setHourmeterDraft(record?.hourmeter == null ? "" : String(record.hourmeter));
     setWaitingPart("");
     setCostDraft({ supplierName: "", partName: "", amount: 0 });
     setRemoveCostTarget(null);
     setCompletionNote("");
     setCommentDraft("");
   }, [record?.id]);
+
+  const saveHourmeter = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!record || savingHourmeter) return;
+    const value = hourmeterDraft.trim() === "" ? null : Number(hourmeterDraft);
+    if (value !== null && (!Number.isFinite(value) || value < 0)) {
+      toast.error("Informe um horímetro válido, maior ou igual a zero.");
+      return;
+    }
+    setSavingHourmeter(true);
+    try {
+      const updatedRecord = await actions.updateHourmeter(record.id, value);
+      setRecord(updatedRecord);
+      toast.success("Horímetro salvo.");
+    } catch (error) {
+      toast.error("Não foi possível salvar o horímetro.", { description: getErrorMessage(error) });
+    } finally {
+      setSavingHourmeter(false);
+    }
+  };
 
   const saveServiceDetails = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1608,6 +1631,28 @@ function MaintenanceDetailsDialog({
                   valueClassName="text-primary"
                 />
               </div>
+              {record.status !== "Concluída" && (
+                <form onSubmit={saveHourmeter} className="rounded-lg border border-border-low bg-surface-highest p-3 sm:p-4">
+                  <label htmlFor="maintenance-hourmeter" className="block text-xs font-black uppercase tracking-widest text-on-surface-variant">
+                    Horímetro (h)
+                  </label>
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="maintenance-hourmeter"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputMode="decimal"
+                      value={hourmeterDraft}
+                      onChange={(event) => setHourmeterDraft(event.target.value)}
+                      disabled={savingHourmeter}
+                      placeholder="Digite o horímetro"
+                      className="min-w-0 flex-1 rounded-lg border border-border-low bg-surface-container px-3 py-2 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <Button type="submit" isLoading={savingHourmeter}>Salvar horímetro</Button>
+                  </div>
+                </form>
+              )}
               <div className="rounded-lg border border-border-low bg-surface-highest p-3 sm:p-4">
                 <label
                   htmlFor="maintenance-obra"
