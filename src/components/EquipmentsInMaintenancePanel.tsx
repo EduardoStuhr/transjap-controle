@@ -55,26 +55,26 @@ function equipmentStatusTone(status: EquipmentStatus) {
   return "bg-status-warning/10 text-status-warning border-status-warning/30";
 }
 
+function cardToneForEquipment(status: EquipmentStatus | undefined) {
+  if (status === "Parado") return "border-status-error/50 bg-status-error/10";
+  if (status === "Manutenção") return "border-orange-500/50 bg-orange-500/10";
+  return "border-border-low bg-surface-container";
+}
+
 function toneForStatus(status: MaintenanceStatus, days: number) {
   if (status === "Atrasada" || days > 14) {
     return {
-      border: "border-status-error/50",
-      bg: "bg-status-error/10",
       badge: "bg-status-error/20 text-status-error",
       label: "CRÍTICO",
     };
   }
   if (status === "Em andamento") {
     return {
-      border: "border-status-warning/50",
-      bg: "bg-status-warning/10",
       badge: "bg-status-warning/20 text-status-warning",
       label: "EM ANDAMENTO",
     };
   }
   return {
-    border: "border-status-info/40",
-    bg: "bg-status-info/5",
     badge: "bg-status-info/20 text-status-info",
     label: "ABERTA",
   };
@@ -145,7 +145,7 @@ export function EquipmentsInMaintenancePanel({ records, equipments, onRecordClic
               key={record.id}
               type="button"
               onClick={() => onRecordClick(record.id)}
-              className={`cursor-pointer text-left p-4 rounded-lg border ${tone.border} ${tone.bg} hover:bg-opacity-20 transition-colors`}
+              className={`cursor-pointer text-left p-4 rounded-lg border ${cardToneForEquipment(equipment?.status)} hover:bg-opacity-20 transition-colors`}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 min-w-0">
