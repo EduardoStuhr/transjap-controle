@@ -37,8 +37,8 @@ import {
   deleteAnalysis,
   listAnalyses,
   listDailyParts,
+  listDashboardTripPage,
   listFueling,
-  listTrips,
 } from "@/lib/api/production-consumption";
 import { listFuelAttributionFn, recalculateFuelFn } from "@/lib/api/fuel-attribution";
 import {
@@ -77,6 +77,7 @@ import {
   operationalItemLabel,
   operationalItemRank,
   resolveEquipmentOperationalClass,
+  resolveFixedCleaningClass,
   isPipaLike,
   type OperationalItem,
 } from "@/lib/production-consumption-items";
@@ -364,8 +365,12 @@ function isRcoProductiveTrip(row: DbTrip) {
   );
 }
 
+const tripPipaCache = new WeakMap<DbTrip, boolean>();
+
 function isTripPipaLike(row: DbTrip) {
-  return isPipaLike({
+  const cached = tripPipaCache.get(row);
+  if (cached !== undefined) return cached;
+  const result = isPipaLike({
     prefix: row.prefix,
     fleet: row.prefix || row.vehicleId || row.plate,
     plate: row.plate,
@@ -376,6 +381,8 @@ function isTripPipaLike(row: DbTrip) {
     equipmentLabel: displayEquipmentLabel(equipmentRaw(row), "trip"),
     raw: row,
   });
+  tripPipaCache.set(row, result);
+  return result;
 }
 
 function buildTripAggregateKeys(trips: DbTrip[]) {
@@ -959,23 +966,21 @@ function resolveFuelOperationalClassification(
 
 function resolveTripOperationalClassification(trip: DbTrip) {
   const rawEquipment = equipmentRaw(trip);
-  const operationalClass = resolveEquipmentOperationalClass({
+  const cleaningClass = resolveFixedCleaningClass({
     prefix: trip.prefix,
     fleet: rawEquipment,
-    plate: trip.plate,
     equipment: equipmentLabel(trip, "trip"),
     obra: resolvedWorksiteLabel(trip as DbTrip & ObraScopeAudit),
-    description: `${trip.operation} ${trip.owner} ${trip.operator} ${trip.status ?? ""}`,
     raw: trip,
   });
 
-  if (operationalClass.classificationSource === "fixed") {
+  if (cleaningClass) {
     return {
-      item: operationalClass.item,
-      equipment: operationalClass.key,
-      label: operationalClass.label,
+      item: cleaningClass.item,
+      equipment: cleaningClass.key,
+      label: cleaningClass.label,
       kind: "ownFleet" as EquipmentKind,
-      reason: operationalClass.reason,
+      reason: cleaningClass.reason,
     };
   }
 
@@ -2155,10 +2160,6 @@ function buildDateRange(startValue: string, endValue: string) {
   return dates;
 }
 
-function dateKeysBetween(startValue: string, endValue: string) {
-  return buildDateRange(startValue, endValue);
-}
-
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) {
     throw new DOMException("Requisicao cancelada", "AbortError");
@@ -2223,44 +2224,45 @@ async function fetchTripsForDashboard(
   signal?: AbortSignal,
 ) {
   const analysisById = new Map(analyses.map((analysis) => [analysis.id, analysis]));
-  const requests = ids.flatMap((analysisId) => {
+  const fetchAnalysisTrips = async (analysisId: string) => {
     const analysis = analysisById.get(analysisId);
-    const dates = analysis ? dateKeysBetween(analysis.dateStart, analysis.dateEnd) : [];
-    if (dates.length === 0) {
-      return [{ analysisId, date: "", label: analysisId }];
-    }
-    return dates.map((date) => ({ analysisId, date, label: `${analysisId}:${date}` }));
-  });
+    const dateFrom = extractDateKey(analysis?.dateStart);
+    const dateTo = extractDateKey(analysis?.dateEnd);
+    const range = dateFrom && dateTo && dateFrom <= dateTo ? { dateFrom, dateTo } : {};
+    const tripsByDay = new Map<string, DbTrip[]>();
+    let cursor: Pick<DbTrip, "datetime" | "id"> | undefined;
 
-  const rowsById = new Map<string, DbTrip>();
-  for (let index = 0; index < requests.length; index += 6) {
-    throwIfAborted(signal);
-    const batch = requests.slice(index, index + 6);
-    const results = await Promise.all(
-      batch.map((request) =>
-        listTrips({
-          data: request.date
-            ? {
-                analysisId: request.analysisId,
-                dateFrom: request.date,
-                dateTo: request.date,
-              }
-            : { analysisId: request.analysisId },
-        }),
-      ),
-    );
-    results.forEach((result, resultIndex) => {
-      filterRowsByAnalysis<DbTrip>(
-        result,
-        `listTrips:${batch[resultIndex]?.label ?? resultIndex}`,
+    do {
+      throwIfAborted(signal);
+      const page = await listDashboardTripPage({ data: { analysisId, ...range, cursor } });
+      throwIfAborted(signal);
+      for (const row of filterRowsByAnalysis<DbTrip>(
+        page.rows,
+        `listDashboardTripPage:${analysisId}`,
         allowedIds,
-      ).forEach((row) => {
-        rowsById.set(row.id, row);
-      });
-    });
-  }
+      )) {
+        const day = range.dateFrom ? row.datetime.slice(0, 10) : "";
+        const group = tripsByDay.get(day);
+        if (group) group.push(row);
+        else tripsByDay.set(day, [row]);
+      }
+      cursor = page.nextCursor ?? undefined;
+    } while (cursor);
 
-  return Array.from(rowsById.values());
+    // Keep the existing day/ID order used by the dashboard aggregations.
+    return Array.from(tripsByDay.values()).flatMap((rows) =>
+      rows.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+    );
+  };
+
+  const rows: DbTrip[] = [];
+  for (let index = 0; index < ids.length; index += 6) {
+    const batch = await Promise.all(ids.slice(index, index + 6).map(fetchAnalysisTrips));
+    for (const analysisRows of batch) {
+      for (const row of analysisRows) rows.push(row);
+    }
+  }
+  return rows;
 }
 
 async function fetchAnalyses(signal?: AbortSignal) {
@@ -2319,7 +2321,7 @@ async function fetchDashboardRows(
   return {
     analysisIds: normalizedIds,
     analysisIdsKey: key,
-    trips: filterRowsByAnalysis<DbTrip>(tripsResult, "listTrips", allowedIds),
+    trips: tripsResult,
     fueling: filterRowsByAnalysis<DbFueling>(fuelResult, "listFueling", allowedIds),
     dailyParts: filterRowsByAnalysis<DbEquipmentDailyPart>(
       dailyPartResult,
@@ -2435,7 +2437,7 @@ function ProducaoConsumoRefactored() {
     showTechnicalAudit ||
     debugProductionAudit ||
     debugFuelAllocation;
-  const needsDieselM3 = activeTab === "dieselM3" || debugDieselM3 || debugDailySeries;
+  const needsDieselM3 = activeTab === "dieselM3" || debugDieselM3;
   const needsHours = activeTab === "hours";
   const needsLegacyCharts =
     activeTab === "production" ||
@@ -2631,6 +2633,10 @@ function ProducaoConsumoRefactored() {
   const itemScopeProductiveTrips = useMemo(
     () => itemScopeTrips.filter((trip) => isRcoProductiveTrip(trip)),
     [itemScopeTrips],
+  );
+  const itemScopeAggregateKeys = useMemo(
+    () => buildTripAggregateKeys(itemScopeProductiveTrips),
+    [itemScopeProductiveTrips],
   );
   const chartRcoObras = useMemo(() => {
     const selectedDomain = buildRcoObraDomain({
@@ -3049,7 +3055,6 @@ function ProducaoConsumoRefactored() {
 
   const classifiedFuelUsageRows = useMemo<ClassifiedFuelUsageRow[]>(() => {
     const pdeFleetKeys = buildPdeFleetKeys(filteredDailyParts);
-    const aggregateKeys = buildTripAggregateKeys(itemScopeProductiveTrips);
     return attributedFueling.map((fuel) => {
       const date = extractDateKey(fuel.datetime);
       const scopedFuel = fuel as DbFueling & IntegrationAuditMetadata;
@@ -3060,7 +3065,7 @@ function ProducaoConsumoRefactored() {
       const classification = resolveFuelOperationalClassification(
         fuel,
         pdeFleetKeys,
-        aggregateKeys,
+        itemScopeAggregateKeys,
       );
       const bucket: FuelUsageBucket = hasProduction ? "producao" : "limpeza";
       const productiveExclusion = excludedFuelFromProductionRule({
@@ -3095,7 +3100,7 @@ function ProducaoConsumoRefactored() {
         fuel,
       };
     });
-  }, [attributedFueling, filteredDailyParts, itemScopeProductiveTrips, productionDateObraKeys]);
+  }, [attributedFueling, filteredDailyParts, itemScopeAggregateKeys, productionDateObraKeys]);
 
   const productionFueling = useMemo(
     () =>
@@ -5137,11 +5142,10 @@ function ProducaoConsumoRefactored() {
     });
 
     const pdeFleetKeys = buildPdeFleetKeys(filteredDailyParts);
-    const aggregateKeys = buildTripAggregateKeys(itemScopeProductiveTrips);
     type DieselGroup = DieselM3RelatedRow & {
       diesel: number;
       dieselSource: DieselM3Source;
-      sourceIds: Set<string>;
+      sourceIds?: Set<string>;
       isPipa: boolean;
       sourceWorksite: string;
       blockedSource?: boolean;
@@ -5156,7 +5160,7 @@ function ProducaoConsumoRefactored() {
       const classification = resolveFuelOperationalClassification(
         fuel,
         pdeFleetKeys,
-        aggregateKeys,
+        itemScopeAggregateKeys,
       );
       const scopedFuel = fuel as DbFueling & IntegrationAuditMetadata;
       const visualWorksite = resolveRcoVisualWorksite(scopedFuel);
@@ -5193,14 +5197,14 @@ function ProducaoConsumoRefactored() {
           obraStatus,
           diesel: 0,
           dieselSource: source,
-          sourceIds: new Set<string>(),
+          sourceIds: debugDieselM3 ? new Set<string>() : undefined,
           isPipa: classification.isPipa,
           sourceWorksite: fuel.sourceWorksite ?? fuel.obra,
           status: "OK",
           statusReason: "",
         } satisfies DieselGroup);
       current.diesel += diesel;
-      current.sourceIds.add(fuelSourceId(fuel));
+      current.sourceIds?.add(fuelSourceId(fuel));
       current.isPipa ||= classification.isPipa;
       current.status = mergeIntegrationStatus(
         current.status,
@@ -5257,12 +5261,14 @@ function ProducaoConsumoRefactored() {
     const rcoWorksites = [...rcoWorksiteDomain.values()].sort((a, b) =>
       a.obra.localeCompare(b.obra),
     );
-    const equipmentDailyRelatedM3 = [...relatedByKey.values()].sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) ||
-        a.item.localeCompare(b.item) ||
-        a.equipmentLabel.localeCompare(b.equipmentLabel),
-    );
+    const equipmentDailyRelatedM3 = debugDieselM3
+      ? [...relatedByKey.values()].sort(
+          (a, b) =>
+            a.date.localeCompare(b.date) ||
+            a.item.localeCompare(b.item) ||
+            a.equipmentLabel.localeCompare(b.equipmentLabel),
+        )
+      : [];
     const dieselM3Rows = [...rowsByKey.values()].sort(
       (a, b) =>
         a.date.localeCompare(b.date) ||
@@ -5274,17 +5280,26 @@ function ProducaoConsumoRefactored() {
     const result = {
       dailyProductionByWorksite,
       rcoWorksites,
-      dieselByDateWorksiteItemEquipment: [...dieselByKey.values()].map((row) => ({
-        ...row,
-        sourceIds: [...row.sourceIds].join(", "),
-        dieselSourceLabel: dieselM3SourceLabel(row.dieselSource),
-      })),
+      dieselByDateWorksiteItemEquipment: debugDieselM3
+        ? [...dieselByKey.values()].map((row) => ({
+            ...row,
+            sourceIds: [...(row.sourceIds ?? [])].join(", "),
+            dieselSourceLabel: dieselM3SourceLabel(row.dieselSource),
+          }))
+        : [],
       equipmentDailyRelatedM3,
       dieselM3Rows,
     };
     timeEnd("dieselM3 datasets", debugPerformance);
     return result;
-  }, [filteredDailyParts, itemScopeProductiveTrips, needsDieselM3, productionFueling]);
+  }, [
+    debugDieselM3,
+    filteredDailyParts,
+    itemScopeAggregateKeys,
+    itemScopeProductiveTrips,
+    needsDieselM3,
+    productionFueling,
+  ]);
 
   const dieselM3ObraOptions = useMemo(() => {
     const options = new Map<string, string>();
@@ -5316,38 +5331,52 @@ function ProducaoConsumoRefactored() {
     [dieselM3EquipmentOptions],
   );
 
+  const {
+    dateFrom: dieselDateFrom,
+    dateTo: dieselDateTo,
+    item: dieselItem,
+    equipment: dieselEquipment,
+    aggregate: dieselAggregate,
+    origin: dieselOrigin,
+  } = dieselM3Filters;
+
   const dieselM3ProductionRows = useMemo(
     () =>
       dieselM3BaseData.dailyProductionByWorksite.filter((row) => {
-        if (!dateInFilterRange(row.date, dieselM3Filters.dateFrom, dieselM3Filters.dateTo))
-          return false;
+        if (!dateInFilterRange(row.date, dieselDateFrom, dieselDateTo)) return false;
         if (dieselM3SelectedObraKey !== "all" && row.obraKey !== dieselM3SelectedObraKey)
           return false;
         return true;
       }),
-    [dieselM3BaseData.dailyProductionByWorksite, dieselM3Filters, dieselM3SelectedObraKey],
+    [
+      dieselM3BaseData.dailyProductionByWorksite,
+      dieselDateFrom,
+      dieselDateTo,
+      dieselM3SelectedObraKey,
+    ],
   );
 
   const dieselM3Rows = useMemo(
     () =>
       dieselM3BaseData.dieselM3Rows.filter((row) => {
         if (!dieselM3RcoObraDomain.has(row.obraKey)) return false;
-        if (!dateInFilterRange(row.date, dieselM3Filters.dateFrom, dieselM3Filters.dateTo))
-          return false;
+        if (!dateInFilterRange(row.date, dieselDateFrom, dieselDateTo)) return false;
         if (dieselM3SelectedObraKey !== "all" && row.obraKey !== dieselM3SelectedObraKey)
           return false;
-        if (dieselM3Filters.item !== "all" && row.item !== dieselM3Filters.item) return false;
-        if (dieselM3Filters.equipment !== "all" && row.equipmentKey !== dieselM3Filters.equipment)
-          return false;
-        if (dieselM3Filters.aggregate !== "all" && row.equipmentKey !== dieselM3Filters.aggregate)
-          return false;
-        if (dieselM3Filters.origin !== "all" && row.dieselSource !== dieselM3Filters.origin)
-          return false;
+        if (dieselItem !== "all" && row.item !== dieselItem) return false;
+        if (dieselEquipment !== "all" && row.equipmentKey !== dieselEquipment) return false;
+        if (dieselAggregate !== "all" && row.equipmentKey !== dieselAggregate) return false;
+        if (dieselOrigin !== "all" && row.dieselSource !== dieselOrigin) return false;
         return true;
       }),
     [
       dieselM3BaseData.dieselM3Rows,
-      dieselM3Filters,
+      dieselDateFrom,
+      dieselDateTo,
+      dieselItem,
+      dieselEquipment,
+      dieselAggregate,
+      dieselOrigin,
       dieselM3RcoObraDomain,
       dieselM3SelectedObraKey,
     ],
@@ -5355,8 +5384,8 @@ function ProducaoConsumoRefactored() {
 
   const dieselM3EquipmentScope =
     dieselM3Filters.view === "equipment" ||
-    dieselM3Filters.equipment !== "all" ||
-    dieselM3Filters.aggregate !== "all";
+    dieselEquipment !== "all" ||
+    dieselAggregate !== "all";
   const dieselM3UsesRelatedM3 = dieselM3EquipmentScope;
 
   const blockedRawFuelingByDateObra = useMemo(() => {
@@ -5435,7 +5464,7 @@ function ProducaoConsumoRefactored() {
       .filter((date) => {
         return (
           dateInFilterRange(date, filters.dateFrom, filters.dateTo) &&
-          dateInFilterRange(date, dieselM3Filters.dateFrom, dieselM3Filters.dateTo)
+          dateInFilterRange(date, dieselDateFrom, dieselDateTo)
         );
       })
       .sort();
@@ -5550,7 +5579,8 @@ function ProducaoConsumoRefactored() {
       .sort((a, b) => a.date.localeCompare(b.date) || a.obra.localeCompare(b.obra));
   }, [
     blockedRawFuelingByDateObra,
-    dieselM3Filters,
+    dieselDateFrom,
+    dieselDateTo,
     dieselM3ProductionRows,
     dieselM3RcoObraDomain,
     dieselM3SelectedObraKey,
@@ -8283,9 +8313,10 @@ function ProducaoConsumoRefactored() {
                         data={dieselM3MultiObraInfo.pivotData}
                         series={dieselM3MultiObraInfo.series}
                         mName="m³"
+                        animate={false}
                       />
                     ) : (
-                      <ChartM3Diesel data={dieselM3DailyRows} mName="m³" />
+                      <ChartM3Diesel data={dieselM3DailyRows} mName="m³" animate={false} />
                     )}
                   </ChartCard>
                   <ChartCard
@@ -8313,6 +8344,7 @@ function ProducaoConsumoRefactored() {
                       <ChartEfficiencyMultiObra
                         data={dieselM3MultiObraInfo.pivotData}
                         series={dieselM3MultiObraInfo.series}
+                        animate={false}
                       />
                     ) : (
                       <ChartLine
@@ -8322,6 +8354,7 @@ function ProducaoConsumoRefactored() {
                         unit="m³/L"
                         color="oklch(0.72 0.13 150)"
                         fillArea
+                        animate={false}
                       />
                     )}
                   </ChartCard>

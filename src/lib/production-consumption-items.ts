@@ -245,17 +245,9 @@ function catalogModelForKey(key: string) {
   return catalogByFleet.get(key.slice("FROTA:".length)) ?? "";
 }
 
-export function resolveEquipmentOperationalClass(
+export function resolveFixedCleaningClass(
   input: OperationalItemInput,
-): EquipmentOperationalClass {
-  const value = input.fleet || input.equipment || input.prefix || input.equipmentLabel || "";
-  const context: EquipmentContext = {
-    description: [input.type, input.model, input.description].filter(Boolean).join(" "),
-  };
-  const key = normalizeEquipmentKey(value, context);
-  const aggregate = isAggregateEquipment(value, context);
-  const label = displayEquipmentLabel(value, context);
-
+): EquipmentOperationalClass | null {
   const fixedCleaningFleet = isFixedCleaningFleet(input)
     ? FIXED_CLEANING_FLEET
     : isCampoLogCleaningFleet(input)
@@ -275,6 +267,22 @@ export function resolveEquipmentOperationalClass(
       classificationSource: "fixed",
     };
   }
+  return null;
+}
+
+export function resolveEquipmentOperationalClass(
+  input: OperationalItemInput,
+): EquipmentOperationalClass {
+  const fixedClass = resolveFixedCleaningClass(input);
+  if (fixedClass) return fixedClass;
+
+  const value = input.fleet || input.equipment || input.prefix || input.equipmentLabel || "";
+  const context: EquipmentContext = {
+    description: [input.type, input.model, input.description].filter(Boolean).join(" "),
+  };
+  const key = normalizeEquipmentKey(value, context);
+  const aggregate = isAggregateEquipment(value, context);
+  const label = displayEquipmentLabel(value, context);
 
   if (
     isPipaLike({

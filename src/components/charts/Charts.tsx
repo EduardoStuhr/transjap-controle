@@ -516,6 +516,7 @@ export function ChartLine({
   unit,
   color = C.yellow,
   fillArea = true,
+  animate,
 }: {
   data: Array<Record<string, unknown>>;
   dataKey: string;
@@ -523,6 +524,7 @@ export function ChartLine({
   unit: string;
   color?: string;
   fillArea?: boolean;
+  animate?: boolean;
 }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -551,6 +553,7 @@ export function ChartLine({
           strokeWidth={2}
           fill={fillArea ? `url(#g-${dataKey})` : "transparent"}
           connectNulls
+          isAnimationActive={animate}
           dot={false}
           activeDot={{ r: 3, strokeWidth: 0 }}
         />
@@ -608,12 +611,14 @@ export function ChartM3Diesel({
   lColor = C.steel,
   mName = "m³",
   lName = "Diesel (L)",
+  animate,
 }: {
   data: Array<Record<string, unknown>>;
   mColor?: string;
   lColor?: string;
   mName?: string;
   lName?: string;
+  animate?: boolean;
 }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -683,7 +688,7 @@ export function ChartM3Diesel({
           }}
         />
         <Legend wrapperStyle={CHART_LEGEND_STYLE} iconSize={9} iconType="square" />
-        <Bar yAxisId="m3" dataKey="m3" name={mName} fill={mColor} radius={[2, 2, 0, 0]} barSize={12} />
+        <Bar yAxisId="m3" dataKey="m3" name={mName} fill={mColor} radius={[2, 2, 0, 0]} barSize={12} isAnimationActive={animate} />
         <Line
           yAxisId="diesel"
           type="monotone"
@@ -692,6 +697,7 @@ export function ChartM3Diesel({
           stroke={lColor}
           strokeWidth={2.4}
           connectNulls
+          isAnimationActive={animate}
           dot={false}
           activeDot={{ r: 4, strokeWidth: 0 }}
         />
@@ -2052,6 +2058,7 @@ type ChartM3DieselMultiObraProps = {
   data: Array<Record<string, unknown>>;
   series: MultiObraSeries[];
   mName?: string;
+  animate?: boolean;
 };
 
 const MULTI_OBRA_PALETTE = [
@@ -2065,6 +2072,7 @@ export function ChartM3DieselMultiObra({
   data,
   series,
   mName = "m³",
+  animate,
 }: ChartM3DieselMultiObraProps) {
   const barSize = Math.max(6, Math.min(12, 26 / Math.max(series.length, 1)));
   return (
@@ -2147,6 +2155,7 @@ export function ChartM3DieselMultiObra({
               fill={obra.color ?? palette.bar}
               radius={[2, 2, 0, 0]}
               barSize={barSize}
+              isAnimationActive={animate}
             />
           );
         })}
@@ -2161,6 +2170,7 @@ export function ChartM3DieselMultiObra({
               name={`${obra.obra} - Diesel`}
               stroke={obra.color ?? palette.line}
               strokeWidth={2}
+              isAnimationActive={animate}
               dot={false}
               activeDot={{ r: 4, strokeWidth: 0 }}
             />
@@ -2178,9 +2188,10 @@ export function ChartM3DieselMultiObra({
 type ChartEfficiencyMultiObraProps = {
   data: Array<Record<string, unknown>>;
   series: MultiObraSeries[];
+  animate?: boolean;
 };
 
-export function ChartEfficiencyMultiObra({ data, series }: ChartEfficiencyMultiObraProps) {
+export function ChartEfficiencyMultiObra({ data, series, animate }: ChartEfficiencyMultiObraProps) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 14, right: 24, left: 4, bottom: 4 }}>
@@ -2245,6 +2256,7 @@ export function ChartEfficiencyMultiObra({ data, series }: ChartEfficiencyMultiO
               name={obra.obra}
               stroke={obra.color ?? palette.line}
               strokeWidth={2.4}
+              isAnimationActive={animate}
               dot={{ r: 3, strokeWidth: 0, fill: obra.color ?? palette.line }}
               activeDot={{ r: 5, strokeWidth: 0 }}
               connectNulls={false}
