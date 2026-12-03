@@ -722,6 +722,63 @@ export const listTrips = createServerFn({ method: "POST" })
     );
   });
 
+type TripCursor = Pick<DbTrip, "datetime" | "id">;
+type DashboardTripPageInput = {
+  analysisId: string;
+  dateFrom?: string;
+  dateTo?: string;
+  cursor?: TripCursor;
+};
+
+export const listDashboardTripPage = createServerFn({ method: "POST" })
+  .inputValidator((data: DashboardTripPageInput) => data)
+  .handler(async ({ data }): Promise<{ rows: DbTrip[]; nextCursor: TripCursor | null }> => {
+    const { analysisId, dateFrom, dateTo, cursor } = data;
+    const limit = D1_SELECT_PAGE_SIZE + 1;
+    const d1 = getOptionalD1();
+    let page: DbTrip[];
+    if (d1) {
+      const conditions = [eq(trips.analysisId, analysisId)];
+      if (dateFrom) conditions.push(gte(trips.datetime, dateFrom));
+      if (dateTo) conditions.push(lte(trips.datetime, `${dateTo}T23:59:59.999Z`));
+      if (cursor) {
+        // Bound the existing (analysis_id, datetime) index even if the
+        // planner only uses the first column of the cursor comparison.
+        conditions.push(gte(trips.datetime, cursor.datetime));
+        conditions.push(sql`(${trips.datetime}, ${trips.id}) > (${cursor.datetime}, ${cursor.id})`);
+      }
+      page = await getDb(d1)
+        .select()
+        .from(trips)
+        .where(and(...conditions))
+        .orderBy(asc(trips.datetime), asc(trips.id))
+        .limit(limit)
+        .all();
+    } else {
+      const scoped = localTrips.filter((row) => row.analysisId === analysisId);
+      page = filterByDate(scoped, data)
+        .filter(
+          (row) =>
+            !cursor ||
+            row.datetime > cursor.datetime ||
+            (row.datetime === cursor.datetime && row.id > cursor.id),
+        )
+        .sort((a, b) => {
+          if (a.datetime !== b.datetime) return a.datetime < b.datetime ? -1 : 1;
+          return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+        })
+        .slice(0, limit);
+    }
+
+    const hasMore = page.length === limit;
+    if (hasMore) page.pop();
+    const last = page.at(-1);
+    return {
+      rows: page,
+      nextCursor: hasMore && last ? { datetime: last.datetime, id: last.id } : null,
+    };
+  });
+
 export const listFueling = createServerFn({ method: "POST" })
   .inputValidator((data: DateFilters) => data)
   .handler(async ({ data }): Promise<DbFueling[]> => {
