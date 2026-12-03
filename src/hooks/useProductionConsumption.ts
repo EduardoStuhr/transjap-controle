@@ -4,9 +4,9 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DbProductionAnalysis, DbTrip, DbFueling, DbEquipmentDailyPart } from "@/db/schema";
+import type { DbTrip, DbFueling, DbEquipmentDailyPart } from "@/db/schema";
 import { normalizeFleet } from "@/lib/carcara-parser";
-import type { DashboardFilterState } from "@/lib/production-consumption-types";
+import type { DashboardFilterState, ProductionAnalysisSummary } from "@/lib/production-consumption-types";
 import {
   extractDateKey,
   normalizeObraKey,
@@ -81,7 +81,7 @@ function normalizeIds(ids: string[]) {
   return Array.from(new Set(ids.filter(Boolean)));
 }
 
-function analysisObraLabels(analysis: DbProductionAnalysis): string[] {
+function analysisObraLabels(analysis: ProductionAnalysisSummary): string[] {
   const context = analysis.context as { obras?: unknown } | null;
   if (Array.isArray(context?.obras)) {
     const obras = context.obras.filter(
@@ -93,7 +93,7 @@ function analysisObraLabels(analysis: DbProductionAnalysis): string[] {
   return analysis.obra ? [analysis.obra] : [];
 }
 
-function analysisObraDisplay(analysis: DbProductionAnalysis | null) {
+function analysisObraDisplay(analysis: ProductionAnalysisSummary | null) {
   if (!analysis) return "?";
   return uniqueNormalizedObras(analysisObraLabels(analysis)).join(" | ") || analysis.obra || "?";
 }
@@ -200,7 +200,7 @@ export function useDashboardFilters(storageKey = "dashboard_filters") {
  * Inicia cada abertura do modulo com todas as analises compartilhadas selecionadas.
  * Escolhas manuais continuam valendo enquanto o usuario permanece na pagina.
  */
-export function useAnalysisSelection(analyses: DbProductionAnalysis[]) {
+export function useAnalysisSelection(analyses: ProductionAnalysisSummary[]) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const previousAvailableIdsRef = useRef<string[]>([]);
   const hasLoadedAnalysesRef = useRef(false);

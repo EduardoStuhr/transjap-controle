@@ -12,12 +12,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import type { DbProductionAnalysis } from "@/db/schema";
+import type { ProductionAnalysisSummary } from "@/lib/production-consumption-types";
 import { normalizeObraName, uniqueNormalizedObras } from "@/lib/production-consumption-utils";
 
 interface AnalysesDialogProps {
   isOpen: boolean;
-  analyses: DbProductionAnalysis[];
+  analyses: ProductionAnalysisSummary[];
   selectedIds: string[];
   onClose: () => void;
   onSelect: (ids: string[]) => void;
@@ -34,7 +34,7 @@ function uniqueValues<T>(arr: T[]): T[] {
   return [...new Set(arr.filter(Boolean))].sort() as T[];
 }
 
-function analysisObraLabels(analysis: DbProductionAnalysis): string[] {
+function analysisObraLabels(analysis: ProductionAnalysisSummary): string[] {
   const context = analysis.context as { obras?: unknown } | null;
   if (Array.isArray(context?.obras)) {
     const obras = context.obras.filter(
@@ -46,7 +46,7 @@ function analysisObraLabels(analysis: DbProductionAnalysis): string[] {
   return analysis.obra ? [analysis.obra] : [];
 }
 
-function analysisObraDisplay(analysis: DbProductionAnalysis) {
+function analysisObraDisplay(analysis: ProductionAnalysisSummary) {
   return analysisObraLabels(analysis).join(" | ") || analysis.obra || "—";
 }
 
@@ -93,7 +93,7 @@ export function AnalysesDialog({
     );
   };
 
-  const handleDelete = async (analysis: DbProductionAnalysis) => {
+  const handleDelete = async (analysis: ProductionAnalysisSummary) => {
     if (!onDelete) return;
     const confirmed = window.confirm(
       `Excluir a analise "${analysis.name}" e as viagens vinculadas?`,
@@ -276,7 +276,7 @@ export function AnalysesDialog({
  * Painel de análises históricas para acumulado
  */
 interface AnalysisHistoryPanelProps {
-  analyses: DbProductionAnalysis[];
+  analyses: ProductionAnalysisSummary[];
   selectedIds: string[];
   onSelect: (ids: string[]) => void;
 }

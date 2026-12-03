@@ -3,6 +3,13 @@
  * Refatoração completa com suporte a múltiplas análises, obras e comparações
  */
 
+import type { DbProductionAnalysis } from "@/db/schema";
+
+export type ProductionAnalysisSummary = Pick<
+  DbProductionAnalysis,
+  "id" | "name" | "obra" | "material" | "dateStart" | "dateEnd" | "createdAt" | "createdBy"
+> & { context: { obras?: string[] } };
+
 export type ChartSize = "small" | "medium" | "large" | "full";
 
 export const INTEGRATION_STATUS_LABELS = {

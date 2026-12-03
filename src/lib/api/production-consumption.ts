@@ -12,6 +12,7 @@ import {
   displayObraAliasLabel,
   normalizeObraKey,
 } from "@/lib/production-consumption-utils";
+import type { ProductionAnalysisSummary } from "@/lib/production-consumption-types";
 import type { ParsedDailyPart, ParsedFueling, ParsedTrip } from "@/lib/carcara-parser";
 import type {
   DbEquipmentDailyPart,
@@ -634,44 +635,88 @@ export const listDailyParts = createServerFn({ method: "POST" })
     );
   });
 
+const analysisListColumns = {
+  id: productionAnalyses.id,
+  name: productionAnalyses.name,
+  obra: productionAnalyses.obra,
+  material: productionAnalyses.material,
+  dateStart: productionAnalyses.dateStart,
+  dateEnd: productionAnalyses.dateEnd,
+  createdAt: productionAnalyses.createdAt,
+  createdBy: productionAnalyses.createdBy,
+};
+
+function analysisListContext(obras: unknown): ProductionAnalysisSummary["context"] {
+  return Array.isArray(obras)
+    ? { obras: obras.filter((obra): obra is string => typeof obra === "string") }
+    : {};
+}
+
+const analysisListObras = sql<unknown>`
+  CASE WHEN json_valid(${productionAnalyses.context})
+    THEN CASE WHEN json_type(${productionAnalyses.context}, '$.obras') = 'array'
+      THEN json_extract(${productionAnalyses.context}, '$.obras')
+    END
+  END
+`.mapWith((value: string) => JSON.parse(value));
+
 export const listAnalyses = createServerFn({ method: "POST" })
   .inputValidator((data: AnalysisFilters) => data)
-  .handler(async ({ data }): Promise<DbProductionAnalysis[]> => {
+  .handler(async ({ data }): Promise<ProductionAnalysisSummary[]> => {
+    const matchesObra = (analysis: Pick<ProductionAnalysisSummary, "obra">) =>
+      !data.obra || normalizeObraKey(analysis.obra) === normalizeObraKey(data.obra);
     const d1 = getOptionalD1();
     if (!d1) {
       return localAnalyses
         .filter((analysis) => {
-          if (data.obra && normalizeObraKey(analysis.obra) !== normalizeObraKey(data.obra)) {
-            return false;
-          }
+          if (!matchesObra(analysis)) return false;
           if (data.material && analysis.material !== data.material) return false;
           if (data.dateFrom && analysis.dateEnd < data.dateFrom) return false;
           if (data.dateTo && analysis.dateStart > data.dateTo) return false;
           return true;
         })
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map(({ id, name, obra, material, dateStart, dateEnd, createdAt, createdBy, context }) => ({
+          id, name, obra, material, dateStart, dateEnd, createdAt, createdBy,
+          context: analysisListContext(context?.obras),
+        }));
     }
 
-    const db = getDb(d1);
     const conditions = [];
     if (data.material) conditions.push(eq(productionAnalyses.material, data.material));
     if (data.dateFrom) conditions.push(gte(productionAnalyses.dateEnd, data.dateFrom));
     if (data.dateTo) conditions.push(lte(productionAnalyses.dateStart, data.dateTo));
-    const rows = conditions.length
-      ? await db
-          .select()
-          .from(productionAnalyses)
-          .where(and(...conditions))
-          .orderBy(desc(productionAnalyses.createdAt))
-          .all()
-      : await db
-          .select()
-          .from(productionAnalyses)
-          .orderBy(desc(productionAnalyses.createdAt))
-          .all();
-    return data.obra
-      ? rows.filter((analysis) => normalizeObraKey(analysis.obra) === normalizeObraKey(data.obra))
-      : rows;
+
+    const db = getDb(d1);
+    const where = and(...conditions);
+    const order = desc(productionAnalyses.createdAt);
+    try {
+      const rows = await db
+        .select({ ...analysisListColumns, obras: analysisListObras })
+        .from(productionAnalyses)
+        .where(where)
+        .orderBy(order)
+        .all();
+      return rows.filter(matchesObra).map(({ obras, ...row }) => ({
+        ...row,
+        context: analysisListContext(obras),
+      }));
+    } catch (error) {
+      // Databases created before the snapshot migration have no context column.
+      const columns = await d1.prepare("PRAGMA table_info(production_analyses)")
+        .all<{ name: string }>().catch(() => null);
+      if (!columns?.results.length || columns.results.some(({ name }) => name === "context")) {
+        console.error("[production-consumption] failed to list analyses", error);
+        throw new Error("Não foi possível consultar as análises salvas. Tente novamente.");
+      }
+      const rows = await db
+        .select(analysisListColumns)
+        .from(productionAnalyses)
+        .where(where)
+        .orderBy(order)
+        .all();
+      return rows.filter(matchesObra).map((row) => ({ ...row, context: {} }));
+    }
   });
 
 export const getAnalysis = createServerFn({ method: "POST" })

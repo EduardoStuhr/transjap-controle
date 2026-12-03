@@ -32,7 +32,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuthStore } from "@/lib/auth-store";
 import { DEBUG_FLAG_LABELS, isDebugFlagEnabled, isDebugRuntimeEnabled } from "@/lib/debug-flags";
-import { integrationStatusLabel, type IntegrationStatus } from "@/lib/production-consumption-types";
+import { integrationStatusLabel, type IntegrationStatus, type ProductionAnalysisSummary } from "@/lib/production-consumption-types";
 import {
   deleteAnalysis,
   listAnalyses,
@@ -137,7 +137,6 @@ import {
   type ShiftProductionSummary,
 } from "@/lib/production-time-analysis";
 import type {
-  DbProductionAnalysis,
   DbTrip,
   DbFueling,
   DbEquipmentDailyPart,
@@ -843,7 +842,7 @@ function dieselM3SourceLabel(source: DieselM3Source) {
   return "CMB bruto";
 }
 
-function analysisObraLabels(analysis: DbProductionAnalysis): string[] {
+function analysisObraLabels(analysis: ProductionAnalysisSummary): string[] {
   const context = analysis.context as { obras?: unknown } | null;
   if (Array.isArray(context?.obras)) {
     const obras = context.obras.filter(
@@ -2220,7 +2219,7 @@ function filterRowsByAnalysis<T extends { analysisId: string }>(
 async function fetchTripsForDashboard(
   ids: string[],
   allowedIds: ReadonlySet<string>,
-  analyses: DbProductionAnalysis[] = [],
+  analyses: ProductionAnalysisSummary[] = [],
   signal?: AbortSignal,
 ) {
   const analysisById = new Map(analyses.map((analysis) => [analysis.id, analysis]));
@@ -2267,7 +2266,7 @@ async function fetchTripsForDashboard(
 
 async function fetchAnalyses(signal?: AbortSignal) {
   throwIfAborted(signal);
-  const rows = (await listAnalyses({ data: {} })) as DbProductionAnalysis[];
+  const rows = await listAnalyses({ data: {} });
   throwIfAborted(signal);
   return rows;
 }
@@ -2275,7 +2274,7 @@ async function fetchAnalyses(signal?: AbortSignal) {
 async function fetchDashboardRows(
   ids: string[],
   signal?: AbortSignal,
-  analyses: DbProductionAnalysis[] = [],
+  analyses: ProductionAnalysisSummary[] = [],
 ): Promise<DashboardRows> {
   const normalizedIds = normalizeAnalysisIds(ids);
   const key = analysisIdsKey(normalizedIds);
@@ -7848,7 +7847,15 @@ function ProducaoConsumoRefactored() {
       </div>
 
       {showDashboardError ? (
-        <DashboardErrorPanel error={dashboardError} />
+        <DashboardErrorPanel
+          message={analysesQuery.error
+            ? "Não foi possível consultar as análises salvas."
+            : "Não foi possível carregar os dados da análise selecionada."}
+          onRetry={() => {
+            const query = analysesQuery.error ? analysesQuery : dashboardQuery;
+            void query.refetch();
+          }}
+        />
       ) : analysesQuery.isPending ? (
         <DashboardLoadingPanel label="Carregando analises..." />
       ) : empty ? (
@@ -10381,18 +10388,19 @@ function DashboardLoadingPanel({ label }: { label: string }) {
   );
 }
 
-function DashboardErrorPanel({ error }: { error: unknown }) {
+function DashboardErrorPanel({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="rounded border border-status-error/40 bg-status-error/10 p-6">
       <div className="flex items-center gap-2">
         <Icon name="error" className="text-status-error" />
         <p className="text-sm font-black uppercase tracking-widest">
-          Nao foi possivel carregar a dashboard
+          Não foi possível carregar o painel
         </p>
       </div>
-      <p className="mt-2 text-xs text-on-surface-variant">
-        {error instanceof Error ? error.message : "Tente novamente."}
-      </p>
+      <p className="mt-2 text-xs text-on-surface-variant">{message}</p>
+      <Button type="button" variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+        Tentar novamente
+      </Button>
     </div>
   );
 }
